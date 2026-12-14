@@ -1,3 +1,6 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const apiUrl = (path) => `${API_BASE_URL}${path}`;
+
 /* ============================================================
    Lumin·循小伴 · 全站交互逻辑
    纯前端 + localStorage 数据持久化（无需后端即可完整运行）
@@ -930,7 +933,7 @@
             reader.onload = () => resolve({ name:file.name, mimeType:file.type, data:String(reader.result).split(',')[1] || '' });
             reader.readAsDataURL(file);
           })));
-          const response = await fetch('/api/home-check-ocr', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({images}) });
+          const response = await fetch(apiUrl('/api/home-check-ocr'), { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({images}) });
           const payload = await response.json();
           if (!response.ok) throw new Error(payload.error || '图片识别失败');
           closeModal(); showHomeCheckReview(payload.records || [], payload.rawText || '');
@@ -1239,7 +1242,7 @@
         closeModal(); const out=$('#recordAiResult'),btn=$('#btnRecordAi');
         btn.disabled=true; out.innerHTML='<div class="record-ai-result">正在分析档案…</div>';
         try {
-          const response=await fetch('/api/health-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reports,measurements})});
+          const response=await fetch(apiUrl('/api/health-analysis'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reports,measurements})});
           const data=await response.json(); if(!response.ok)throw new Error(data.error||'分析服务暂不可用');
           const a=data.analysis||{};
           out.innerHTML=`<div class="record-ai-result"><b>档案分析（供参考）</b><p>${esc(a.summary||'暂时无法生成总结')}</p><h3>风险提示：<span class="risk-badge">${esc(a.riskLevel||'无法判断')}</span></h3><p>${esc(a.riskReason||'现有档案不足以判断风险。')}</p><h3>检索到的档案依据</h3><ul>${(a.evidence||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>没有可引用的档案依据</li>'}</ul><h3>建议向医生确认</h3><ul>${(a.questions||[]).map(x=>`<li>${esc(x)}</li>`).join('')||'<li>如有不适，请咨询医生</li>'}</ul><p>本结果只整理所提供的档案，不是诊断；不适或紧急症状请及时就医。</p></div>`;
@@ -1737,7 +1740,7 @@
             voiceStatus.textContent='正在发送录音并转成文字…';
             try{
               const transcript=await audioBlobToWavBase64(blob);
-              const response=await fetch('/api/asr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:transcript})});
+              const response=await fetch(apiUrl('/api/asr'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:transcript})});
               const result=await response.json();if(!response.ok)throw new Error(result.error||'语音识别服务暂不可用');
               textarea.value=[baseText,result.text||''].filter(Boolean).join(baseText&&result.text?'，':'');
               voiceStatus.textContent=result.text?'识别完成，请检查文字；可继续录入，或点击“整理并核对”。':'没有识别到清晰语音，请重试或手动输入。';
@@ -1757,7 +1760,7 @@
         review.textContent = '正在请 AI 整理…';
         let plan;
         try {
-          const response = await fetch('/api/plan', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:raw}) });
+          const response = await fetch(apiUrl('/api/plan'), { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:raw}) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || 'AI 服务暂不可用');
           plan = result.plan;
@@ -1826,3 +1829,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
