@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-font="large">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumin·循小伴 · 适老化健康管理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e6b4f'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 图标精灵：具象线稿图，帮助老人看图识功能 ============ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 64 64"><path d="M10 31 32 13 54 31"/><path d="M17 29v21h30V29"/><path d="M27 50V37h10v13"/><circle cx="50" cy="15" r="6"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 64 64"><rect x="7" y="25" width="50" height="20" rx="10"/><path d="M32 25v20"/></symbol>
+  <symbol id="i-bp" viewBox="0 0 64 64"><circle cx="43" cy="21" r="12"/><path d="M43 21l7-6"/><path d="M35 28c-7 5-13 5-17 11"/><path d="M9 44h22l-3 12H12z"/></symbol>
+  <symbol id="i-glucose" viewBox="0 0 64 64"><path d="M32 8c-5 9-11 14-11 21a11 11 0 0 0 22 0c0-7-6-12-11-21z"/><rect x="19" y="46" width="26" height="9" rx="2"/><path d="M25 50h14"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 64 64"><rect x="9" y="13" width="46" height="38" rx="8"/><path d="M20 26h24M20 34h16"/><circle cx="40" cy="42" r="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 64 64"><path d="M10 54V10M10 54h46"/><rect x="18" y="36" width="8" height="18" rx="2"/><rect x="30" y="26" width="8" height="28" rx="2"/><rect x="42" y="18" width="8" height="36" rx="2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 64 64"><path d="M8 18h20l6 7h22v27H8z"/><path d="M8 31h48"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 64 64"><circle cx="32" cy="32" r="10"/><path d="M32 7v10M32 47v10M7 32h10M47 32h10M14 14l7 7M43 43l7 7M50 14l-7 7M21 43l-7 7"/></symbol>
+  <symbol id="i-idea" viewBox="0 0 64 64"><path d="M32 9a17 17 0 0 1 12 29v6H20v-6A17 17 0 0 1 32 9z"/><path d="M25 51h14M27 57h10"/></symbol>
+  <symbol id="i-report" viewBox="0 0 64 64"><rect x="14" y="7" width="34" height="50" rx="4"/><path d="M22 19h18M22 27h18M22 35h12"/><circle cx="41" cy="45" r="7"/><path d="M46 50l6 6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 64 64"><rect x="7" y="19" width="50" height="35" rx="7"/><path d="M20 19l4-7h16l4 7"/><circle cx="32" cy="36" r="11"/></symbol>
+  <symbol id="i-family" viewBox="0 0 64 64"><circle cx="22" cy="20" r="8"/><circle cx="45" cy="24" r="6"/><path d="M8 52v-6a14 14 0 0 1 28 0v6"/><path d="M38 52v-4a10 10 0 0 1 18 0v4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 64 64"><path d="M12 26h10l13-11v34L22 38H12z"/><path d="M43 23a13 13 0 0 1 0 18M49 16a22 22 0 0 1 0 32"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 64 64"><path d="M32 8l20 7v16c0 13-9 21-20 25C21 52 12 44 12 31V15z"/><path d="M23 32l7 7 13-14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="22" r="11"/><path d="M12 54c0-12 9-19 20-19s20 7 20 19"/></symbol>
+</svg>
+
+<!-- ============ 顶部固定导航 ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="logo">伴</span><span>Lumin·循小伴</span></div>
+    <p class="desktop-tagline" aria-hidden="true">安心用药 · 按时自测 · 家人放心</p>
+    <button class="help-top" id="btnHelpTop" type="button" aria-label="打开图文使用帮助" title="打开图文使用帮助">❓ 帮助</button>
+    <div class="top-actions">
+      <button class="tbtn" id="btnRead">🔊 朗读小结</button>
+      <button class="tbtn" id="btnFont">🅰 调整字体</button>
+      <button class="tbtn urgent" id="btnFamily" type="button" title="紧急联系家属" aria-label="紧急联系家属"><span class="urgent-wide">📞 紧急联系家属</span><span class="urgent-compact" aria-hidden="true">📞 紧急联系</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 首页总览看板 ============ -->
+  <section class="view active" id="view-home" style="--mod:var(--c-home)">
+    <div class="home-hero" aria-labelledby="home-greet">
+      <div class="home-hero-main">
+        <div class="home-date" id="home-date">正在读取今天日期…</div>
+        <h1 class="home-greet" id="home-greet">您好，照顾好自己</h1>
+      </div>
+      <div class="home-reminder">
+        <div class="home-reminder-label">
+          <svg aria-hidden="true"><use href="#i-idea"/></svg>今日健康提醒
+        </div>
+        <button class="speak-btn home-speak home-reminder-speak" type="button" data-speak="local" data-target="#home-conclusion" title="朗读今日健康提醒" aria-label="朗读今日健康提醒"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+        <div class="conclusion home-conclusion" id="home-conclusion">正在读取健康结论…</div>
+      </div>
+    </div>
+
+    <section class="care-card" id="careCard" aria-labelledby="careTitle">
+      <div class="care-copy">
+        <div class="care-kicker"><span aria-hidden="true">✨</span> 循小伴主动关怀</div>
+        <h2 id="careTitle">今天的小建议</h2>
+        <p id="careMessage">正在为您整理今天的建议…</p>
+        <p class="care-reason" id="careReason">根据本机已保存的记录生成；没有记录时会提供通用建议。</p>
+        <p class="care-feedback" id="careFeedback" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="care-actions" id="careActions">
+        <button class="btn primary" type="button" data-care="now">现在开始</button>
+        <button class="btn" type="button" data-care="later">稍后提醒</button>
+        <button class="btn care-skip" type="button" data-care="skip">今天跳过</button>
+      </div>
+    </section>
+
+    <section class="plan-card" aria-labelledby="planTitle">
+      <div><div class="care-kicker">🗓️ 一句话安排</div><h2 id="planTitle">有事情要记？告诉循小伴</h2>
+        <p>例如：“明天下午去医院复查，提醒我带检查报告。”</p></div>
+      <button class="btn primary" id="btnPlanAssist" type="button">帮我安排 →</button>
+    </section>
+
+    <section class="joy-card" aria-labelledby="joyTitle">
+      <div class="joy-mark" aria-hidden="true">♪</div>
+      <div class="joy-content"><div class="care-kicker">🌼 陪伴时光</div><h2 id="joyTitle">来点轻松的小乐趣</h2>
+        <p id="joyPrompt">今天想听个故事，还是来猜一道谜语？</p>
+        <div class="joy-answer" id="joyAnswer" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="joy-actions"><button class="btn primary" id="joyRiddle" type="button">猜个谜语</button><button class="btn" id="joyStory" type="button">听个小故事</button></div>
+    </section>
+
+    <div class="grid grid-2 home-grid">
+      <article class="card home-card" style="--mod:var(--c-m1)">
+        <div class="home-card-head">
+          <span class="ico-badge" style="--mod:var(--c-m1)"><svg aria-hidden="true"><use href="#i-pill"/></svg></span>
+          <h2 class="home-card-title">今日用药</h2>
+          <button class="speak-btn home-speak" type="button" data-speak="local" data-target="#home-med-summary" title="朗读今日用药摘要" aria-label="朗读今日用药摘要"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+        </div>
+        <div class="home-card-body" id="home-med-summary">正在读取今日用药…</div>
+        <div class="home-card-foot">
+          <button class="btn primary home-cta" data-go="medicine">✅ 去用药打卡</button>
+        </div>
+      </article>
+      <article class="card home-card" style="--mod:var(--c-m2)">
+        <div class="home-card-head">
+          <span class="ico-badge" style="--mod:var(--c-m2)"><svg aria-hidden="true"><use href="#i-bp"/></svg></span>
+          <h2 class="home-card-title">今日居家检查</h2>
+          <button class="speak-btn home-speak" type="button" data-speak="local" data-target="#home-check-summary" title="朗读今日检查摘要" aria-label="朗读今日检查摘要"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+        </div>
+        <div class="home-card-body" id="home-check-summary">正在读取今日检查…</div>
+        <div class="home-card-foot">
+          <button class="btn primary home-cta" data-go="check">📝 去填写检查</button>
+        </div>
+      </article>
+      <article class="card home-card" style="--mod:var(--c-m3)">
+        <div class="home-card-head">
+          <span class="ico-badge" style="--mod:var(--c-m3)"><svg aria-hidden="true"><use href="#i-chart"/></svg></span>
+          <h2 class="home-card-title">身体指标速览</h2>
+          <button class="speak-btn home-speak" type="button" data-speak="local" data-target="#home-vitals-summary" title="朗读身体指标摘要" aria-label="朗读身体指标摘要"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+        </div>
+        <div class="home-card-body" id="home-vitals-summary">正在读取身体指标…</div>
+        <div class="home-card-foot">
+          <button class="btn primary home-cta" data-go="analysis">📊 查看健康分析</button>
+        </div>
+      </article>
+      <article class="card home-card tip-card" id="tipCard" style="--mod:var(--c-m4)" role="button" tabindex="0" aria-label="循证健康贴士，点击展开更多">
+        <div class="home-card-head">
+          <span class="ico-badge" style="--mod:var(--c-m4)"><svg aria-hidden="true"><use href="#i-idea"/></svg></span>
+          <h2 class="home-card-title">循证健康贴士</h2>
+          <button class="speak-btn home-speak" type="button" data-speak="tip" title="朗读这条贴士" aria-label="朗读这条贴士"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+        </div>
+        <div class="home-card-body" id="tipBody">
+          <div class="tip-title" id="tipTitle">正在读取健康贴士…</div>
+          <div class="tip-text" id="tipText"></div>
+        </div>
+        <div class="tip-expand-hint">点卡片空白处，展开依据与说明</div>
+        <div class="home-card-foot">
+          <button class="btn home-cta home-cta-soft" id="tipNext" type="button">🔄 换一条贴士</button>
+        </div>
+        <div class="tip-more" id="tipMore" hidden>
+          <div class="tip-source" id="tipSource"></div>
+          <p class="disclaimer" style="margin-top:8px">⚠ 健康贴士仅供参考，不能替代医生诊断。</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="note home-note" id="home-tip">
+      小提示：点每张卡片下方的大按钮，就能进入对应功能。
+      <span id="home-tip-first" style="display:none">首次使用请先填写基础信息，
+      <button class="btn sm" id="btnGuideOpen">去填写 →</button></span>
+      <span id="home-tip-done" style="display:none">基础信息已建立，可在「设置」中随时修改。</span>
+    </div>
+  </section>
+
+  <!-- ============ 模块一：用药提醒 + 记录 ============ -->
+  <section class="view" id="view-medicine" style="--mod:var(--c-m1)">
+    <div class="page-head">
+      <a href="#/home" class="page-back" data-go="home" aria-label="返回首页" title="返回首页"><span aria-hidden="true">←</span> 返回首页</a>
+      <h1><span class="title-ico"><svg><use href="#i-pill"/></svg></span>用药提醒与记录</h1>
+      <p>按时吃药，身体更安稳。已完成的项目会变浅。</p>
+    </div>
+
+    <div class="segment" id="med-segment">
+      <button data-tab="todo" class="on">✅ 用药提醒（今日待办）</button>
+      <button data-tab="hist">🕘 用药记录（历史）</button>
+    </div>
+
+    <!-- 添加新药（简洁版：大字、三按钮、低信息密度） -->
+    <div class="panel add-med-panel">
+      <div class="add-med-title">添加新药</div>
+      <p class="add-med-desc">拍药盒或处方，自动识别药品信息</p>
+      <p class="add-med-warn">⚠️ 识别仅供参考，请核对药盒后再服用</p>
+      <div class="add-med-actions">
+        <label class="btn add-med-btn primary" style="--mod:var(--orange)"><svg class="btn-ico"><use href="#i-camera"/></svg>拍照添加
+          <input type="file" class="photo-input" accept="image/*" capture="environment"></label>
+        <button class="btn add-med-btn" id="btnMedManual"><svg class="btn-ico"><use href="#i-pill"/></svg>手动添加</button>
+        <button class="btn add-med-btn" id="btnFamilyHelp"><svg class="btn-ico"><use href="#i-family"/></svg>家属协助</button>
+      </div>
+    </div>
+
+    <div id="med-todo-box"></div>
+    <div id="med-hist-box" style="display:none"></div>
+  </section>
+
+  <!-- ============ 模块二：居家检查提醒（自测） ============ -->
+  <section class="view" id="view-check" style="--mod:var(--c-m2)">
+    <div class="page-head">
+      <a href="#/home" class="page-back" data-go="home" aria-label="返回首页" title="返回首页"><span aria-hidden="true">←</span> 返回首页</a>
+      <h1><span class="title-ico"><svg><use href="#i-bp"/></svg></span>居家检查提醒</h1>
+    </div>
+
+    <!-- 步骤1：卡片列表（点击卡片进入填写） -->
+    <div id="check-list">
+      <div class="check-cards">
+        <div class="card check-card" data-check-type="血压" role="button" tabindex="0" aria-label="点击填写血压">
+          <button class="speak-btn card-speak" type="button" data-speak="checkcard" title="朗读血压测量提醒" aria-label="朗读血压测量提醒">🔊</button>
+          <div class="card-head"><span class="ico-badge lg" style="--mod:var(--c-m2)"><svg><use href="#i-bp"/></svg></span>血压测量</div>
+          <div class="card-body">建议 07:00–09:00，静坐 5 分钟后再测，记录高压、低压。</div>
+          <div class="check-today" id="check-today-血压"></div>
+          <div class="check-go">点这里填写 <span>→</span></div>
+        </div>
+        <div class="card check-card" data-check-type="血糖" role="button" tabindex="0" aria-label="点击填写血糖">
+          <button class="speak-btn card-speak" type="button" data-speak="checkcard" title="朗读血糖测量提醒" aria-label="朗读血糖测量提醒">🔊</button>
+          <div class="card-head"><span class="ico-badge lg" style="--mod:var(--c-m2)"><svg><use href="#i-glucose"/></svg></span>血糖测量</div>
+          <div class="card-body">建议餐后 2 小时，指尖采血，记录数值。</div>
+          <div class="check-today" id="check-today-血糖"></div>
+          <div class="check-go">点这里填写 <span>→</span></div>
+        </div>
+        <div class="card check-card" data-check-type="体重" role="button" tabindex="0" aria-label="点击填写体重">
+          <button class="speak-btn card-speak" type="button" data-speak="checkcard" title="朗读体重记录提醒" aria-label="朗读体重记录提醒">🔊</button>
+          <div class="card-head"><span class="ico-badge lg" style="--mod:var(--c-m2)"><svg><use href="#i-scale"/></svg></span>体重记录</div>
+          <div class="card-body">建议晨起空腹，光脚站立，记录体重。</div>
+          <div class="check-today" id="check-today-体重"></div>
+          <div class="check-go">点这里填写 <span>→</span></div>
+        </div>
+      </div>
+      <div class="panel home-check-import">
+        <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m2)"><svg><use href="#i-camera"/></svg></span>导入居家检查照片</div>
+        <p class="form-hint">上传血压计、血糖仪或体重秤的照片，核对数值后保存到自测记录。</p>
+        <div class="upload-grid">
+          <label class="upload-box">
+            <svg class="upload-ico"><use href="#i-camera"/></svg>
+            <span>直接拍照</span>
+            <input type="file" class="home-check-input" accept="image/*" capture="environment" multiple>
+          </label>
+          <label class="upload-box">
+            <svg class="upload-ico"><use href="#i-report"/></svg>
+            <span>选择已有照片</span>
+            <input type="file" class="home-check-input" accept="image/*" multiple>
+          </label>
+        </div>
+        <p class="note">支持一次选择多张照片，并识别照片中的多组读数；识别结果需要您逐项核对后再保存。</p>
+      </div>
+      <p class="check-warn">⚠️ 测量结果仅供参考，身体不适及时就医</p>
+    </div>
+
+    <!-- 步骤2：填写页（点卡片进入，带返回） -->
+    <div id="check-form" style="display:none">
+      <button class="btn sm" id="check-form-back" style="margin-bottom:14px">← 返回检查提醒</button>
+      <h2 class="check-block-title" id="check-form-title">填写结果</h2>
+      <div class="panel">
+        <p class="form-hint">请填写这次实际测量的数值，不要用以前的数字代替。</p>
+        <div class="form-grid" id="check-values"></div>
+        <div class="field" style="margin-top:18px">
+          <label for="check-feel">身体感受 <span class="optional">选填</span></label>
+          <select id="check-feel">
+            <option>正常</option><option>头晕</option><option>乏力</option><option>其他</option>
+          </select>
+        </div>
+        <div style="margin-top:20px"><button class="btn primary block" id="check-submit">✅ 保存本次结果</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 模块三：身体指标数据分析 ============ -->
+  <section class="view" id="view-analysis" style="--mod:var(--c-m3)">
+    <div class="page-head">
+      <a href="#/home" class="page-back" data-go="home" aria-label="返回首页" title="返回首页"><span aria-hidden="true">←</span> 返回首页</a>
+      <h1><span class="title-ico"><svg><use href="#i-chart"/></svg></span>身体指标数据分析</h1>
+      <p>用大白话告诉您身体状况，字大、图简单。</p>
+    </div>
+
+    <div class="speak-line">
+      <div class="conclusion" id="analysis-summary" style="text-align:center;flex:1">正在生成健康总结…</div>
+      <button class="speak-btn" type="button" data-speak="local" title="朗读健康总结" aria-label="朗读健康总结">🔊</button>
+    </div>
+
+    <div class="section-title">日常居家指标 · 血压趋势</div>
+    <div class="segment" id="analysis-range">
+      <button data-range="7" class="on">近 7 天</button>
+      <button data-range="30">近 1 月</button>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart" id="analysis-chart"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" id="chart-labels"></div>
+    </div>
+    <div class="note" id="analysis-warn" style="--mod:var(--red)"></div>
+
+    <div class="section-title">📷 医院检查报告图片导入分析 <span class="tag">重点</span></div>
+    <div class="grid grid-2">
+      <div>
+        <div class="upload-grid">
+          <label class="upload-box">
+            <svg class="upload-ico"><use href="#i-camera"/></svg>
+            <span>直接拍照</span>
+            <input type="file" class="report-input" accept="image/*" capture="environment">
+          </label>
+          <label class="upload-box">
+            <svg class="upload-ico"><use href="#i-report"/></svg>
+            <span>选择已有照片</span>
+            <input type="file" class="report-input" accept="image/*">
+          </label>
+        </div>
+        <p class="note">上传提示：把化验单摆正、光线充足、避免反光遮挡。</p>
+      </div>
+      <div class="panel">
+        <div class="card-head" style="font-size:var(--fs-base)">识别与输出流程</div>
+        <div class="row" style="padding:8px 10px;margin-top:8px;font-size:var(--fs-sm)">🔍 OCR 识别化验单指标</div>
+        <div class="row" style="padding:8px 10px;margin-top:6px;font-size:var(--fs-sm)">📋 输出通俗总结 + 指标对比</div>
+        <div class="row" style="padding:8px 10px;margin-top:6px;font-size:var(--fs-sm)">🗂 识别完成自动归档至历史记录</div>
+        <div class="row" style="padding:8px 10px;margin-top:6px;font-size:var(--fs-sm)">👨‍👩‍👧 识别失败 → 家属协助</div>
+        <p class="disclaimer" style="margin-top:10px">⚠ 仅供参考，不能替代医生诊断</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 模块四：检查结果历史记录 ============ -->
+  <section class="view" id="view-records" style="--mod:var(--c-m4)">
+    <div class="page-head">
+      <a href="#/home" class="page-back" data-go="home" aria-label="返回首页" title="返回首页"><span aria-hidden="true">←</span> 返回首页</a>
+      <h1><span class="title-ico"><svg><use href="#i-folder"/></svg></span>检查结果历史记录</h1>
+      <p>居家自测和医院报告都在这里，可回看、导出给医生、修改填错的内容。</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m4)"><svg><use href="#i-bp"/></svg></span>居家自测记录</div>
+        <div class="card-body">由「居家检查提醒」自动存入，连续记录可看趋势。</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m4)"><svg><use href="#i-report"/></svg></span>医院检查报告档案</div>
+        <div class="card-body">由「报告图片导入」自动存入，含 OCR 指标与通俗总结。</div>
+      </div>
+    </div>
+
+    <section class="panel record-ai" aria-labelledby="recordAiTitle">
+      <div class="card-head"><span class="ico-badge" style="--mod:var(--primary)">✦</span><h2 id="recordAiTitle">AI 报告分析与风险提示</h2></div>
+      <p>结合已归档的报告和居家记录生成通俗说明，列出档案依据及建议向医生确认的问题。</p>
+      <div class="record-ai-note">分析仅依据你保存的记录，不是医学知识库检索或诊断；若记录不完整，结果会说明无法判断。</div>
+      <div id="recordAiResult" aria-live="polite"></div>
+      <button class="btn primary" id="btnRecordAi" type="button">分析我的报告与记录</button>
+    </section>
+
+    <div class="section-title">筛选</div>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="segment" id="rec-range" style="margin:0 0 10px">
+        <button data-range="本周">本周</button>
+        <button data-range="本月">本月</button>
+        <button data-range="全部" class="on">全部</button>
+      </div>
+      <div class="segment" id="rec-type" style="margin:0">
+        <button data-type="全部项目" class="on">全部项目</button>
+        <button data-type="血压">血压</button>
+        <button data-type="血糖">血糖</button>
+        <button data-type="医院报告">医院报告</button>
+      </div>
+    </div>
+
+    <div class="section-title">记录列表</div>
+    <div id="rec-list"></div>
+  </section>
+
+  <!-- ============ 模块五：通用设置 & 帮助 ============ -->
+  <section class="view" id="view-settings" style="--mod:var(--c-m5)">
+    <div class="page-head">
+      <a href="#/home" class="page-back" data-go="home" aria-label="返回首页" title="返回首页"><span aria-hidden="true">←</span> 返回首页</a>
+      <h1><span class="title-ico"><svg><use href="#i-gear"/></svg></span>通用设置 & 帮助</h1>
+      <p>设置好之后全站生效，字体大小、朗读功能随时调整。</p>
+    </div>
+
+    <!-- 模块 1：适老化显示 -->
+    <div class="panel set-module">
+      <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m5)"><svg><use href="#i-idea"/></svg></span>适老化显示</div>
+      <p class="set-module-desc">让字更大、更清楚，看着不费劲。</p>
+      <div class="setting-row">
+        <div class="k">字体大小 <small id="set-font-cur">当前：大字</small></div>
+        <div class="sw" id="set-font">
+          <button data-px="18">普通</button>
+          <button data-px="20">大字</button>
+          <button data-px="24">超大字</button>
+        </div>
+        <button class="btn sm" id="setFontMore" style="margin-top:10px">🎨 调整字号和文字颜色</button>
+      </div>
+      <div class="setting-row">
+        <div class="k">加深文字颜色 <small>颜色更深，看得更明白</small></div>
+        <div class="sw" id="set-contrast">
+          <button data-v="on">开启</button><button data-v="off">关闭</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">页面放大 <small>整页临时放大，看完可恢复</small></div>
+        <div class="sw" id="set-zoom">
+          <button data-v="on">放大</button><button data-v="off">正常</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块 2：语音与听觉辅助 -->
+    <div class="panel set-module">
+      <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m5)"><svg><use href="#i-sound"/></svg></span>语音与听觉辅助</div>
+      <p class="set-module-desc">不想看，就让它读给你听。</p>
+      <div class="setting-row">
+        <div class="k">自动语音播报 <small>每进一个页面，自动读重点</small></div>
+        <div class="sw" id="set-autoread">
+          <button data-v="on">开启</button><button data-v="off">关闭</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">语音朗读 <small>关闭后，所有声音都不播放</small></div>
+        <div class="sw" id="set-voice">
+          <button data-v="on">开启</button><button data-v="off">关闭</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">朗读快慢</div>
+        <div class="sw" id="set-rate">
+          <button data-rate="0.7">慢</button>
+          <button data-rate="0.9">中</button>
+          <button data-rate="1.1">快</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">点击音效 <small>点按钮时"滴"一声，确认点到了</small></div>
+        <div class="sw" id="set-clicksound">
+          <button data-v="on">开启</button><button data-v="off">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块 3：安全与家属联动 -->
+    <div class="panel set-module">
+      <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m5)"><svg><use href="#i-shield"/></svg></span>安全与家属联动</div>
+      <p class="set-module-desc">有情况，让家里人及时知道。</p>
+      <div class="setting-row">
+        <div class="k">异常、忘记吃药时通知家属 <small>数据异常或漏服时，提醒紧急联系人</small></div>
+        <div class="sw" id="set-family">
+          <button data-v="on">开启</button><button data-v="off">关闭</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">一键紧急呼叫 <small>可直接修改紧急联系人的电话</small></div>
+        <div class="set-phone" style="width:100%">
+          <input type="tel" id="setContactPhone" inputmode="numeric" placeholder="请输入 11 位手机号" aria-label="紧急联系人电话">
+          <div class="err" id="setContactPhoneErr"></div>
+          <div class="sw" style="margin-top:8px">
+            <button id="btnSaveContact">💾 保存电话</button>
+            <button class="red" id="btnCallFamily">📞 立即拨打</button>
+          </div>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="k">子女代管 <small>让子女帮忙查看和设置</small></div>
+        <div class="sw"><button id="btnCareGuide">📖 怎么让子女帮忙</button></div>
+      </div>
+    </div>
+
+    <!-- 模块 4：基础信息与账号数据 -->
+    <div class="panel set-module">
+      <div class="card-head"><span class="ico-badge" style="--mod:var(--c-m5)"><svg><use href="#i-user"/></svg></span>基础信息与账号数据</div>
+      <p class="set-module-desc">填一次，全站都能用上。</p>
+      <div class="setting-row">
+        <div class="k">我的基础信息 <small id="set-profile"></small></div>
+        <div class="sw"><button id="btnGuideOpen2">去填写 / 修改</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="k">图文帮助 <small>大字步骤，照着做就会</small></div>
+        <div class="sw"><button id="btnHelp">📖 打开帮助</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="k">联系家属 / 求助 <small>遇到不会的操作，找家里人</small></div>
+        <div class="sw"><button id="btnSos">🆘 立即联系</button></div>
+      </div>
+      <div class="setting-row">
+        <div class="k">退出使用 / 换人使用 <small>本站不用登录，数据只在这台设备上</small></div>
+        <div class="sw"><button id="btnExit">🚪 退出使用</button></div>
+      </div>
+    </div>
+
+    <!-- 底部：低频危险操作，移出主视觉区 -->
+    <div class="panel set-danger">
+      <div class="card-head">🗑 数据管理（请谨慎）</div>
+      <p class="set-module-desc">清空后不能恢复。填错了可以用"修改记录"改。</p>
+      <button class="btn red" id="btnClearAll">清空全部健康数据</button>
+    </div>
+
+    <p class="disclaimer" style="margin-top:16px">本网站健康建议仅供参考，不能代替医生诊断。身体不舒服，请及时就医。</p>
+  </section>
+
+</main>
+
+<!-- ============ 底部快捷导航 / 电脑端左侧导航 ============ -->
+<nav class="bottom-nav" aria-label="主导航">
+    <div class="side-brand" aria-hidden="true">
+      <span class="logo">伴</span>
+      <span class="side-brand-text"><b>Lumin·循小伴</b><small>安心健康管理</small></span>
+    </div>
+    <a href="#/home" data-go="home"><span class="ico">🏠</span> 首页</a>
+    <a href="#/medicine" data-go="medicine"><span class="ico">💊</span> 用药</a>
+    <a href="#/check" data-go="check"><span class="ico">🩺</span> 自测</a>
+    <a href="#/analysis" data-go="analysis"><span class="ico">📊</span> 分析</a>
+    <a href="#/records" data-go="records"><span class="ico">🗂</span> 记录</a>
+    <a href="#/settings" data-go="settings"><span class="ico">⚙️</span> 设置</a>
+    <div class="side-foot" aria-hidden="true">
+      <span>🔒 健康数据仅保存在本机</span>
+      <small>Lumin Care · 循小伴</small>
+    </div>
+</nav>
+
+<!-- ============ 通用弹窗 ============ -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- ============ 注册引导弹窗（3步） ============ -->
+<div class="modal-mask" id="guideMask">
+  <div class="modal" id="guideBox">
+    <button class="tbtn" id="guideClose" style="float:right;min-height:48px;padding:4px 12px">✕ 关闭</button>
+    <h3 id="guide-title">第 1 步 · 快速注册（必填）</h3>
+    <div class="steps" style="margin-bottom:14px"><div class="s on"></div><div class="s"></div><div class="s"></div></div>
+
+    <!-- 第1步 -->
+    <div class="gstep" id="guide-step-1" style="display:block">
+      <p class="card-body">只需 4 项，填完即可完成注册。</p>
+      <div class="form-grid">
+        <div class="field"><label>您的姓名 <span class="req">必填</span><button class="speak" type="button" data-say="请输入您的真实姓名">🔊</button></label>
+          <input type="text" id="gName" placeholder="请输入姓名"></div>
+        <div class="field"><label>手机号 <span class="req">必填</span></label>
+          <input type="tel" id="gPhone" placeholder="11 位手机号" inputmode="numeric">
+          <p class="err" id="gPhoneErr" aria-live="polite"></p></div>
+        <div class="field"><label>紧急联系人姓名 <span class="req">必填</span></label>
+          <input type="text" id="gContactName" placeholder="例如：小明"></div>
+        <div class="field"><label>与您的关系 <span class="optional">选填</span></label>
+          <select id="gRelation"><option>子女</option><option>配偶</option><option>亲属</option><option>邻居</option><option>其他</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>紧急联系人电话 <span class="req">必填</span></label>
+          <input type="tel" id="gContactPhone" placeholder="用于紧急情况联系" inputmode="numeric">
+          <p class="err" id="gContactPhoneErr" aria-live="polite"></p></div>
+      </div>
+    </div>
+
+    <!-- 第2步 -->
+    <div class="gstep" id="guide-step-2" style="display:none">
+      <p class="card-body">建议填写，填了才能给您准确的提醒；也可以跳过。</p>
+      <div class="field" style="margin-bottom:12px"><label>基础疾病（可多选） <span class="optional">选填</span></label>
+        <div class="opts" id="gDiseases">
+          <button class="opt" data-disease="高血压">高血压</button>
+          <button class="opt" data-disease="糖尿病">糖尿病</button>
+          <button class="opt" data-disease="心脏病">心脏病</button>
+          <button class="opt" data-disease="无">都没有</button>
+        </div></div>
+      <div class="form-grid">
+        <div class="field"><label>过敏史 <span class="optional">选填</span></label>
+          <input type="text" id="gAllergy" placeholder="例如：青霉素"></div>
+        <div class="field"><label>血型 <span class="optional">选填</span></label>
+          <select id="gBlood"><option>不清楚</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+      </div>
+    </div>
+
+    <!-- 第3步 -->
+    <div class="gstep" id="guide-step-3" style="display:none">
+      <p class="card-body">已为您选好默认值，不合适再改。</p>
+      <div class="field" style="margin-bottom:12px"><label>字体大小</label>
+        <div class="opts">
+          <button class="opt" data-font="standard">普通</button>
+          <button class="opt sel" data-font="large">大字</button>
+          <button class="opt" data-font="xlarge">超大字</button>
+        </div></div>
+      <div class="setting-row">
+        <div class="k">语音播报 <small>自动朗读页面内容</small></div>
+        <label style="font-size:var(--fs-md);font-weight:700"><input type="checkbox" id="gVoice" checked> 开启</label>
+      </div>
+      <p class="disclaimer" style="margin-top:10px">您的健康信息仅用于个性化服务，可随时在设置中修改或删除。</p>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn sm" id="guideFamilyMode" style="margin-right:auto">👨‍👩‍👧 帮父母填写</button>
+      <button class="btn sm guide-back" style="display:none">← 上一步</button>
+      <button class="btn sm ghost guide-skip">跳过，稍后填写</button>
+      <button class="btn sm primary guide-next">下一步 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
