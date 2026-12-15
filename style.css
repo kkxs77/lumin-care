@@ -953,3 +953,23 @@ body.high-contrast .title-ico{ color:#000 }
   body{ background:#fff; padding:0 }
   .card,.panel{ box-shadow:none; border:1px solid #000; break-inside:avoid }
 }
+/* ================= CloudBase 邮箱账号登录 ================= */
+.auth-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:linear-gradient(140deg,#e8f3ed,#f5f7f4 55%,#eaf0ec);overflow:auto}
+.auth-screen[hidden]{display:none}
+.auth-card{width:min(100%,520px);padding:clamp(26px,5vw,44px);background:#fff;border:1px solid #dce5de;border-radius:24px;box-shadow:0 18px 55px #163d2b1c}
+.auth-brand{display:flex;align-items:center;gap:12px;color:#1e6b4f;font-size:22px;font-weight:850}
+.auth-brand .logo{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#1e6b4f;color:#fff}
+.auth-card h1{margin:28px 0 8px;font-size:clamp(28px,5vw,36px)}
+.auth-intro,.auth-local-note{color:#64716b;line-height:1.7}
+.auth-field{display:block;margin:20px 0 8px;font-weight:750}
+.auth-card input{box-sizing:border-box;width:100%;min-height:56px;padding:12px 15px;border:1px solid #cfd9d2;border-radius:12px;background:#fff;color:#1a1a1a;font:inherit;font-size:18px}
+.auth-card input:focus{outline:3px solid #1e6b4f30;border-color:#1e6b4f}
+.auth-submit{width:100%;min-height:58px;margin-top:22px;font-size:20px}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-switch{display:block;margin:18px auto 0;padding:10px;border:0;background:transparent;color:#1e6b4f;font:inherit;font-weight:750;cursor:pointer}
+.auth-switch:disabled{opacity:.5}
+.auth-message{min-height:1.6em;margin:14px 0 0;color:#a33b2d;line-height:1.5;overflow-wrap:anywhere}
+.auth-local-note{margin:20px 0 0;padding-top:15px;border-top:1px solid #e6ebe7;font-size:15px}
+body.auth-locked{overflow:hidden}
+body.auth-locked>.topbar,body.auth-locked>main,body.auth-locked>.bottom-nav{visibility:hidden;pointer-events:none}
+@media(max-width:520px){.auth-screen{padding:14px}.auth-card{border-radius:18px}.auth-card h1{margin-top:22px}}

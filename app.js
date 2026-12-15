@@ -1,5 +1,14 @@
+import cloudbase from '@cloudbase/js-sdk';
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 const apiUrl = (path) => `${API_BASE_URL}${path}`;
+const CLOUDBASE_KEY = import.meta.env.VITE_CLOUDBASE_PUBLISHABLE_KEY || '';
+const authApp = CLOUDBASE_KEY ? cloudbase.init({
+  env: 'fine-bobolink-d8gj3i04e0b43ce4c',
+  region: 'ap-shanghai',
+  accessKey: CLOUDBASE_KEY
+}) : null;
+const cloudAuth = authApp?.auth;
 
 /* ============================================================
    Lumin·循小伴 · 全站交互逻辑
@@ -10,7 +19,8 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
   'use strict';
 
   /* ---------------- 数据层：localStorage ---------------- */
-  const DB_KEY = 'lumin_health_db_v1';
+  let DB_KEY = 'lumin_health_db_v1';
+  let activeUserId = null;
   const defaultDB = {
     profile: null,               // 个人基础信息（注册引导填写）
     settings: { font: 'large', fontPx: 20, inkColor: '#1a1a1a', contrast: false, voice: true, rate: 0.9, familyNotify: true, autoRead: false, clickSound: false, pageZoom: false },
@@ -69,6 +79,146 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
   })();
   function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+  function accountStorageKey(key) { return activeUserId ? `${key}_${activeUserId}` : key; }
+  function prepareAccountStorage(user) {
+    activeUserId = user.id || user.uid;
+    if (!activeUserId) throw new Error('登录成功，但没有取得账号编号，请重新登录。');
+    DB_KEY = accountStorageKey('lumin_health_db_v1');
+    if (!localStorage.getItem(DB_KEY)) {
+      const oldData = localStorage.getItem('lumin_health_db_v1');
+      if (oldData) {
+        localStorage.setItem(DB_KEY, oldData);
+        localStorage.removeItem('lumin_health_db_v1');
+      }
+    }
+    const planKey = accountStorageKey('lumin_plans');
+    if (!localStorage.getItem(planKey)) {
+      const oldPlans = localStorage.getItem('lumin_plans');
+      if (oldPlans) {
+        localStorage.setItem(planKey, oldPlans);
+        localStorage.removeItem('lumin_plans');
+      }
+    }
+    db = loadDB();
+    // 首次启用账号时，把原来保存在本机的资料归到第一个登录账号名下。
+    const today = new Date().toLocaleDateString('sv-SE');
+    if (db.medicineDate !== today) {
+      db.medicines.forEach(m => { m.status = 'pending'; });
+      db.medicineDate = today;
+    }
+    const allowed = [18, 20, 24];
+    const px = Number(db.settings.fontPx);
+    if (!allowed.includes(px)) {
+      const next = !px ? 20 : px <= 18 ? 18 : px <= 20 ? 20 : 24;
+      db.settings.fontPx = next;
+      db.settings.font = next === 18 ? 'standard' : next === 20 ? 'large' : 'xlarge';
+    }
+    saveDB();
+  }
+  function showAuthScreen(message = '') {
+    const screen = document.getElementById('authScreen');
+    if (!screen) return;
+    screen.hidden = false;
+    document.body.classList.add('auth-locked');
+    document.getElementById('authMessage').textContent = message;
+  }
+  let authMode = 'login';
+  let pendingSignupVerification = null;
+  let authBusy = false;
+  function renderAuthMode() {
+    const signup = authMode === 'signup';
+    document.getElementById('authTitle').textContent = signup ? '创建账号' : '欢迎回来';
+    document.getElementById('authIntro').textContent = signup
+      ? '输入邮箱和密码，我们会发送验证码完成邮箱验证。'
+      : '使用邮箱和密码登录，查看本设备保存的健康资料。';
+    document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+    document.getElementById('authSubmit').textContent = pendingSignupVerification ? '验证并创建账号' : (signup ? '发送验证码' : '登录');
+    document.getElementById('authModeSwitch').textContent = signup ? '已有账号？返回登录' : '还没有账号？创建账号';
+    document.getElementById('authVerifyWrap').hidden = !pendingSignupVerification;
+  }
+  async function enterAuthenticatedApp(user) {
+    prepareAccountStorage(user);
+    document.getElementById('authScreen').hidden = true;
+    document.body.classList.remove('auth-locked');
+    if (!window.luminAppInitialized) {
+      window.luminAppInitialized = true;
+      init();
+    } else {
+      applySettings();
+      route();
+      renderHome(); renderMedicine(); renderCheckForm(); renderCheckCards();
+      renderAnalysis(); renderRecords(); renderSettings(); renderTopbar();
+    }
+  }
+  function initAuthScreen() {
+    const screen = document.getElementById('authScreen');
+    if (!screen) return;
+    renderAuthMode();
+    if (!cloudAuth) {
+      showAuthScreen('还差最后一步：把 Publishable Key 填入项目根目录的 .env.local，然后重新启动本地页面。');
+      document.getElementById('authSubmit').disabled = true;
+      document.getElementById('authModeSwitch').disabled = true;
+      return;
+    }
+    document.getElementById('authModeSwitch').onclick = () => {
+      if (pendingSignupVerification) return;
+      authMode = authMode === 'login' ? 'signup' : 'login';
+      document.getElementById('authMessage').textContent = '';
+      renderAuthMode();
+    };
+    document.getElementById('authForm').onsubmit = async event => {
+      event.preventDefault();
+      if (authBusy) return;
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const code = document.getElementById('authCode').value.trim();
+      const message = document.getElementById('authMessage');
+      const submit = document.getElementById('authSubmit');
+      message.textContent = '';
+      if (!email || !document.getElementById('authEmail').validity.valid) {
+        message.textContent = '请输入有效的邮箱地址。'; return;
+      }
+      if (password.length < 8) { message.textContent = '密码至少需要 8 位。'; return; }
+      authBusy = true; submit.disabled = true;
+      try {
+        if (pendingSignupVerification) {
+          if (!code) throw new Error('请输入邮件中的验证码。');
+          const { data, error } = await pendingSignupVerification.verifyOtp({ token: code });
+          if (error) throw error;
+          pendingSignupVerification = null;
+          await enterAuthenticatedApp(data.user);
+        } else if (authMode === 'signup') {
+          const { data, error } = await cloudAuth.signUp({ email, password });
+          if (error) throw error;
+          if (!data?.verifyOtp) throw new Error('验证码流程没有启动，请检查 CloudBase 邮箱验证配置。');
+          pendingSignupVerification = data;
+          renderAuthMode();
+          message.textContent = '验证码已发送，请查看邮箱（也检查一下垃圾邮件）。';
+          document.getElementById('authCode').focus();
+        } else {
+          const { data, error } = await cloudAuth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await enterAuthenticatedApp(data.user);
+        }
+      } catch (error) {
+        message.textContent = error?.message || '操作失败，请稍后再试。';
+      } finally {
+        authBusy = false; submit.disabled = false;
+      }
+    };
+  }
+  async function startWithAuth() {
+    initAuthScreen();
+    if (!cloudAuth) return;
+    try {
+      const { data, error } = await cloudAuth.getSession();
+      if (error) throw error;
+      if (data?.session?.user) await enterAuthenticatedApp(data.session.user);
+      else showAuthScreen();
+    } catch (error) {
+      showAuthScreen(error?.message || '暂时无法连接登录服务，请检查网络或稍后重试。');
+    }
+  }
   function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
   // 删除记录：type 决定从哪个数据集移除，全部刷新受影响的页面
   function deleteRecord(type, id) {
@@ -1585,13 +1735,19 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
     // 退出使用 / 换人使用：回到首页并重新走引导（数据不会被删除）
     if ($('#btnExit')) $('#btnExit').onclick = () => {
       openModal(`<h3>🚪 退出使用 / 换人使用</h3>
-        <p>本站不用登录，数据只保存在这台设备上。</p>
-        <div class="note">换人使用时，建议先到页面最底部「清空全部健康数据」，避免看到别人的记录。直接退出不会删除数据。</div>
+        <p>退出后需要重新登录。每个账号在这台设备上的记录会分开保存。</p>
+        <div class="note">目前健康资料保存在本机浏览器，尚未同步到云端。退出登录不会删除本机资料。</div>
         <div class="modal-foot">
           <button class="btn" data-close>取消</button>
-          <button class="btn primary" id="doExit">退出到首页</button>
+          <button class="btn primary" id="doExit">退出登录</button>
         </div>`, box => {
-        $('#doExit', box).onclick = () => { closeModal(); go('home'); toast('已退出到首页'); };
+        $('#doExit', box).onclick = async () => {
+          const button = $('#doExit', box); button.disabled = true;
+          const { error } = await cloudAuth.signOut();
+          if (error) { button.disabled = false; toast(error.message || '退出失败，请重试', 'error'); return; }
+          closeModal();
+          window.location.reload();
+        };
       });
     };
 
@@ -1782,9 +1938,9 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
         const incomplete = plan.events.some(ev=>ev.needsDate||ev.needsTime||!ev.date||!ev.time);
         review.innerHTML = `<div class="plan-result"><b>AI 整理结果，共 ${plan.events.length} 项，请核对</b><ol>${plan.events.map(ev=>`<li><b>${esc(ev.title||'待办事项')}</b> · ${esc(ev.date||'日期待补')} ${esc(ev.time||'时间待补')}<br>预计${Number(ev.durationMinutes)||60}分钟；提前${Number(ev.remindMinutes)||30}分钟提醒</li>`).join('')}</ol>${conflicts.length?`<p>⚠ 时间冲突：${conflicts.map(esc).join('；')}</p>`:'<p>未发现时间冲突</p>'}${incomplete?'<p>有安排缺少明确日期或时间</p>':''}</div><button class="btn primary" id="planConfirm" ${!plan.events.length||incomplete||conflicts.length?'disabled':''}>确认保存全部安排</button>`;
         $('#planConfirm',box)?.addEventListener('click', () => {
-          const plans = JSON.parse(localStorage.getItem('lumin_plans') || '[]');
+          const plans = JSON.parse(localStorage.getItem(accountStorageKey('lumin_plans')) || '[]');
           plan.events.forEach(ev=>plans.push(Object.assign({},ev,{id:uid('p'),createdAt:Date.now(),reminded:false})));
-          localStorage.setItem('lumin_plans',JSON.stringify(plans));
+          localStorage.setItem(accountStorageKey('lumin_plans'),JSON.stringify(plans));
           closeModal(); toast('已保存 ' + plan.events.length + ' 项安排');
           schedulePlanReminders();
           openModal(`<h3>✅ 已安排好</h3><div class="plan-result">${esc(plan.date)} ${esc(plan.time)} · ${esc(plan.title)}${plan.bring ? `<br>出门前提醒：带上${esc(plan.bring)}` : ''}</div><p>家属通知草稿（尚未发送）：我已安排${esc(plan.date)}${esc(plan.time)}去${esc(plan.title)}。</p><p class="care-reason">通知只生成草稿；如需告知家人，请自行复制或拨打电话。</p><div class="modal-foot"><button class="btn primary" data-close>知道了</button></div>`);
@@ -1794,11 +1950,11 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
   }
 
   function schedulePlanReminders() {
-    const now=Date.now(), plans=JSON.parse(localStorage.getItem('lumin_plans')||'[]');
+    const now=Date.now(), plans=JSON.parse(localStorage.getItem(accountStorageKey('lumin_plans'))||'[]');
     const due=plans.filter(p=>!p.reminded&&p.date&&p.time).map(p=>({p,at:new Date(`${p.date}T${p.time}:00`).getTime()-Number(p.remindMinutes||30)*60000})).filter(x=>x.at<=now);
     if(!due.length)return;
     due.forEach(({p})=>{p.reminded=true;toast(`提醒：${p.title}${p.bring?'，记得带上'+p.bring:''}`,'info');});
-    localStorage.setItem('lumin_plans',JSON.stringify(plans));
+    localStorage.setItem(accountStorageKey('lumin_plans'),JSON.stringify(plans));
   }
 
   /* ================= 初始化 ================= */
@@ -1826,7 +1982,7 @@ const apiUrl = (path) => `${API_BASE_URL}${path}`;
     }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWithAuth);
+  else startWithAuth();
 })();
 

@@ -9,6 +9,29 @@
 </head>
 <body>
 
+<!-- 邮箱登录由 CloudBase 身份认证提供；未登录前不显示健康资料。 -->
+<section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand"><span class="logo">伴</span><span>Lumin·循小伴</span></div>
+    <h1 id="authTitle">欢迎回来</h1>
+    <p class="auth-intro" id="authIntro">使用邮箱和密码登录，查看本设备保存的健康资料。</p>
+    <form id="authForm" novalidate>
+      <label class="auth-field" for="authEmail">邮箱地址</label>
+      <input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+      <label class="auth-field" for="authPassword">密码</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="至少 8 位">
+      <div id="authVerifyWrap" hidden>
+        <label class="auth-field" for="authCode">邮箱验证码</label>
+        <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="输入邮件中的验证码">
+      </div>
+      <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      <button class="btn primary auth-submit" id="authSubmit" type="submit">登录</button>
+    </form>
+    <button class="auth-switch" id="authModeSwitch" type="button">还没有账号？创建账号</button>
+    <p class="auth-local-note">健康记录目前保存在这台设备上。账号登录已接入，跨设备同步将在下一步设置。</p>
+  </div>
+</section>
+
 <!-- ============ 图标精灵：具象线稿图，帮助老人看图识功能 ============ -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 64 64"><path d="M10 31 32 13 54 31"/><path d="M17 29v21h30V29"/><path d="M27 50V37h10v13"/><circle cx="50" cy="15" r="6"/></symbol>
@@ -462,7 +485,7 @@
         <div class="sw"><button id="btnSos">🆘 立即联系</button></div>
       </div>
       <div class="setting-row">
-        <div class="k">退出使用 / 换人使用 <small>本站不用登录，数据只在这台设备上</small></div>
+        <div class="k">退出登录 <small>健康资料按账号分开保存在本设备</small></div>
         <div class="sw"><button id="btnExit">🚪 退出使用</button></div>
       </div>
     </div>
@@ -492,7 +515,7 @@
     <a href="#/records" data-go="records"><span class="ico">🗂</span> 记录</a>
     <a href="#/settings" data-go="settings"><span class="ico">⚙️</span> 设置</a>
     <div class="side-foot" aria-hidden="true">
-      <span>🔒 健康数据仅保存在本机</span>
+      <span>🔒 健康数据保存在本设备</span>
       <small>Lumin Care · 循小伴</small>
     </div>
 </nav>
