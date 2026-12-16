@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Lumin Care —— 更主动的银龄生活伙伴。记得每天的药，也看见生活里的小变化，用温柔易懂的 AI 陪伴长辈，让家人的牵挂有回应。">
+<meta name="theme-color" content="#fbf8ef">
+<title>Lumin Care｜让关心，先一步</title>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{
+  --ink:#183b35;--muted:#637771;--mint:#dff3e9;--green:#216b55;--green-deep:#1a5847;
+  --lime:#d9f36b;--cream:#fbf8ef;--orange:#f5a66e;--white:#fffefa;--line:rgba(24,59,53,.1);
+  --font:'DM Sans','Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei UI','Microsoft YaHei','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;overflow-x:clip;
+  background:
+    radial-gradient(1100px 600px at 88% -8%,#e9f4e4 0%,rgba(233,244,228,0) 60%),
+    radial-gradient(900px 560px at -8% 16%,#fdf0e0 0%,rgba(253,240,224,0) 55%),
+    var(--cream);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+img,svg{display:block}
+:focus-visible{outline:3px solid #6f9b3f;outline-offset:3px}
+.skip{position:absolute;left:12px;top:-70px;z-index:200;background:var(--green);color:#fff;padding:10px 16px;border-radius:12px;transition:top .2s;font-weight:700;font-size:14px}
+.skip:focus{top:12px}
+body.no-scroll{overflow:hidden}
+
+/* ---------- Header / Nav ---------- */
+.site-header{position:sticky;top:0;z-index:60;background:rgba(251,248,239,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:background .25s,box-shadow .25s,border-color .25s}
+.site-header.scrolled{background:rgba(251,248,239,.92);border-bottom-color:var(--line);box-shadow:0 10px 30px rgba(24,59,53,.06)}
+.nav{height:78px;max-width:1200px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.logo{width:37px;height:37px;border-radius:13px;background:linear-gradient(140deg,#277a61,#1a5847);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(33,107,85,.28);flex:none}
+.logo svg{width:20px;height:20px}
+.navlinks{display:flex;align-items:center;gap:30px;font-size:14px;color:#45635a}
+.navlinks>a:not(.panel-cta){position:relative;padding:6px 0;font-weight:600;white-space:nowrap}
+.navlinks>a:not(.panel-cta)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.navlinks>a:hover::after,.navlinks>a[aria-current="true"]::after{transform:scaleX(1)}
+.navlinks>a:hover,.navlinks>a[aria-current="true"]{color:var(--green)}
+.navcta,.button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,#25765d,#1a5847);color:#fff;padding:13px 21px;font-weight:700;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;box-shadow:0 6px 18px rgba(33,107,85,.18);white-space:nowrap;
+}
+.navcta:hover,.button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(33,107,85,.27)}
+.navcta:active,.button:active{transform:translateY(0)}
+.button{padding:16px 24px;font-size:15px}
+.button .arw{transition:transform .2s}
+.button:hover .arw{transform:translate(2px,-2px)}
+.menu-btn{display:none;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--white);padding:0;cursor:pointer;flex:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:border-color .2s,background .2s}
+.menu-btn:hover{border-color:rgba(33,107,85,.35);background:#fff}
+.menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .25s}
+.menu-btn.active span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.menu-btn.active span:nth-child(2){opacity:0}
+.menu-btn.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.panel-cta{display:none}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;max-width:1200px;margin:0 auto;padding:58px 28px 86px;display:grid;grid-template-columns:1.03fr .97fr;align-items:center;gap:42px}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--green);background:rgba(33,107,85,.08);padding:8px 14px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:#f4a365;box-shadow:0 0 0 5px #f4a36533;animation:pulse 2.6s ease-out infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(244,163,101,.45)}70%{box-shadow:0 0 0 9px rgba(244,163,101,0)}100%{box-shadow:0 0 0 0 rgba(244,163,101,0)}}
+.hero h1{font-size:clamp(48px,6.4vw,80px);letter-spacing:-2.8px;line-height:1.1;margin:22px 0;color:#183b35;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--green);position:relative;display:inline-block}
+.scribble{position:absolute;left:1%;bottom:-.06em;width:98%;height:.16em;color:#f0b27f;overflow:visible;z-index:-1}
+.hero p{font-size:18px;color:#5f746d;max-width:500px;margin:0 0 30px}
+.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.quiet{font-weight:700;color:#416259;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:color .2s}
+.quiet span{transition:transform .2s}
+.quiet:hover{color:var(--green)}
+.quiet:hover span{transform:translateY(3px)}
+.proof{margin-top:38px;display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+.avatars{display:flex;flex:none}
+.avatars span{margin-left:-7px;width:31px;height:31px;border-radius:50%;border:2px solid var(--cream);background:#f6c6a2;display:grid;place-items:center;font-size:14px}
+.avatars span:first-child{margin-left:0;background:#d9e9a7}
+
+.heroart{height:500px;position:relative;display:grid;place-items:center;animation:heroFade .9s .1s backwards}
+@keyframes heroFade{from{opacity:0}to{opacity:1}}
+.heroart::before{content:"";position:absolute;inset:-8% -4%;background:radial-gradient(closest-side,rgba(217,243,107,.32),rgba(217,243,107,0) 72%);filter:blur(8px);z-index:0}
+.blob{position:absolute;width:min(410px,96%);aspect-ratio:1;height:auto;border-radius:44% 56% 64% 36%/42% 44% 56% 58%;background:linear-gradient(150deg,#e8f5ea,#cfe8d9);transform:rotate(-9deg);z-index:0;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:rotate(-9deg) scale(1)}to{transform:rotate(-4deg) scale(1.035)}}
+.sun{position:absolute;right:57px;top:26px;height:88px;width:88px;border-radius:50%;background:linear-gradient(140deg,#e8fb8b,#cdeb58);z-index:0;box-shadow:0 20px 40px rgba(217,243,107,.35);animation:sunPulse 6s ease-in-out infinite}
+@keyframes sunPulse{50%{transform:scale(1.05);box-shadow:0 24px 48px rgba(217,243,107,.45)}}
+.grid-dots{position:absolute;left:4px;bottom:44px;width:140px;height:104px;z-index:0;opacity:.55;border-radius:14px;background-image:radial-gradient(rgba(33,107,85,.35) 1.4px,rgba(33,107,85,0) 1.7px);background-size:15px 15px;-webkit-mask-image:linear-gradient(to top right,#000,rgba(0,0,0,0) 78%);mask-image:linear-gradient(to top right,#000,rgba(0,0,0,0) 78%)}
+.phone{position:relative;width:274px;height:450px;background:var(--white);border:8px solid #25443d;border-radius:37px;box-shadow:0 28px 70px rgba(24,59,53,.16);padding:17px;transform:rotate(-4deg);z-index:2;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.heroart:hover .phone{transform:rotate(-1.5deg) translateY(-6px)}
+.notch{width:72px;height:16px;background:#25443d;border-radius:0 0 13px 13px;position:absolute;top:0;left:calc(50% - 36px)}
+.screen-top{display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-size:12px;font-weight:800}
+.hello{font-size:12px;color:#84958f;margin-top:23px}
+.screen-title{font-size:21px;font-weight:800;margin:2px 0 15px}
+.today{background:#f1f6ed;border-radius:17px;padding:14px}
+.today small{color:#71827b;font-size:10px}
+.today strong{display:block;font-size:15px;margin:5px 0}
+.med{border-top:1px solid #dce6db;padding-top:10px;margin-top:10px;font-size:11px;display:flex;justify-content:space-between;gap:8px}
+.med b{color:#398466;flex:none}
+.ai{display:block;width:100%;text-align:left;border:1px solid transparent;background:#e3f2e8;padding:12px;border-radius:15px;margin-top:12px;font-size:10px;color:#46675a;line-height:1.6;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+.ai:hover{background:#dcefe2;border-color:rgba(33,107,85,.18);transform:translateY(-2px);box-shadow:0 10px 20px rgba(24,59,53,.12)}
+.aihead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:var(--green);margin-bottom:3px}
+.ai-cta{font-size:9px;color:#3d7a63;white-space:nowrap;font-weight:700}
+.chart{background:#fff4e8;border-radius:16px;margin-top:11px;padding:12px;font-size:10px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:38px;margin-top:8px}
+.bars i{display:block;flex:1;background:#e8ad79;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:barGrow .9s cubic-bezier(.2,.7,.2,1) backwards}
+.bars i:nth-child(1){animation-delay:.25s}.bars i:nth-child(2){animation-delay:.32s}.bars i:nth-child(3){animation-delay:.39s}.bars i:nth-child(4){animation-delay:.46s}.bars i:nth-child(5){animation-delay:.53s}.bars i:nth-child(6){animation-delay:.6s}.bars i:nth-child(7){animation-delay:.67s}
+@keyframes barGrow{from{transform:scaleY(.15);opacity:.35}to{transform:scaleY(1);opacity:1}}
+.float{z-index:3;position:absolute;background:#fff;box-shadow:0 13px 35px rgba(24,59,53,.14);border-radius:18px;padding:14px 16px;font-size:12px;animation:bob 4s ease-in-out infinite;border:1px solid rgba(24,59,53,.05)}
+.float b{display:block;font-size:14px;margin:3px 0}
+.float.one{left:2px;top:96px}
+.float.two{right:-6px;bottom:74px;animation-delay:1.4s}
+@keyframes bob{50%{transform:translateY(-9px)}}
+
+/* ---------- Trust strip ---------- */
+.trust{background:rgba(255,254,250,.7);border-top:1px solid #e9e7dc;border-bottom:1px solid #e9e7dc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.trustin{max-width:1200px;margin:auto;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;color:#65766f;font-size:13px}
+.trustin strong{color:#385b50;font-size:14px}
+.trustitem{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tico{width:28px;height:28px;border-radius:9px;background:var(--mint);display:grid;place-items:center;color:var(--green);flex:none}
+.tico svg{width:16px;height:16px}
+
+/* ---------- Sections ---------- */
+.section{max-width:1200px;margin:auto;padding:94px 28px}
+.center{text-align:center}
+.kicker{font-size:12px;letter-spacing:1.3px;color:var(--green);font-weight:800}
+.section h2{font-size:clamp(32px,4vw,48px);letter-spacing:-1.6px;line-height:1.2;margin:12px 0 14px;font-weight:900;text-wrap:balance}
+.sub{color:#6d7f78;max-width:560px;margin:0 auto 44px;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.card{border-radius:23px;padding:26px;background:#fff;min-height:236px;border:1px solid #eeece2;position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 22px 45px rgba(24,59,53,.12);border-color:rgba(33,107,85,.18)}
+.card:nth-child(2){background:#e7f2e8}
+.card:nth-child(3){background:#fff0e3}
+.card-no{position:absolute;right:22px;top:20px;font-size:13px;font-weight:800;color:rgba(24,59,53,.25);letter-spacing:1px}
+.icon{width:48px;height:48px;border-radius:15px;background:#e9f3e9;display:grid;place-items:center;color:#2a7a61}
+.icon svg{width:24px;height:24px}
+.card:nth-child(2) .icon{background:#d2e9d5}
+.card:nth-child(3) .icon{background:#ffe0c8;color:#b76a38}
+.card h3{font-size:19px;margin:18px 0 8px;font-weight:800}
+.card p{font-size:14px;color:#697b74;margin:0;line-height:1.7}
+
+/* ---------- How section ---------- */
+.how{position:relative;overflow:hidden;background:linear-gradient(135deg,#1b4339,#163a31 60%,#12332b);color:#fff;border-radius:34px;width:calc(100% - 56px);max-width:1200px;margin:0 auto;padding:64px 68px;display:grid;grid-template-columns:.92fr 1.08fr;gap:42px;align-items:center;text-align:left}
+.how::before{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(217,243,107,.16),rgba(217,243,107,0) 72%);pointer-events:none}
+.how::after{content:"";position:absolute;left:38%;bottom:-160px;width:300px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,166,110,.12),rgba(245,166,110,0) 72%);pointer-events:none}
+.how>*{position:relative;z-index:1}
+.how .kicker{color:#c6e896}
+.how h2{font-size:42px;line-height:1.18;letter-spacing:-1.4px;margin:12px 0 16px;font-weight:900;text-wrap:balance}
+.how p{color:#bfd0c8;margin:0 0 12px;font-size:15px}
+.steps{display:grid;gap:12px}
+.step{display:flex;align-items:center;gap:15px;padding:15px 16px;border:1px solid rgba(255,255,255,.14);border-radius:17px;background:rgba(255,255,255,.05);position:relative;transition:background .25s,border-color .25s,transform .25s}
+.step:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26);transform:translateX(4px)}
+.step:not(:last-child)::after{content:"";position:absolute;left:32px;bottom:-13px;width:1px;height:12px;background:rgba(255,255,255,.22)}
+.num{width:34px;height:34px;display:grid;place-items:center;background:var(--lime);color:#193f36;font-weight:800;border-radius:50%;flex:none;font-size:14px}
+.step b{display:block;font-size:15px}
+.step small{color:#b9cec4;font-size:12.5px}
+.quote{margin-top:16px;font-size:12.5px;color:#d5e1d8;border-left:2px solid rgba(217,243,107,.6);padding-left:12px}
+.demo-btn{margin-top:22px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#eef7ef;border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,transform .2s,border-color .2s}
+.demo-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45);transform:translateY(-2px)}
+.demo-btn span{transition:transform .2s}
+.demo-btn:hover span{transform:translateX(3px)}
+
+/* ---------- Story principles ---------- */
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:left}
+.principle{background:var(--white);border:1px solid #ece9de;border-radius:22px;padding:24px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+.principle:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(24,59,53,.09);border-color:rgba(33,107,85,.18)}
+.pletter{display:inline-flex;font-size:12px;font-weight:800;color:var(--green);background:var(--mint);border-radius:999px;padding:4px 10px;letter-spacing:.5px}
+.principle b{display:block;font-size:18px;margin:14px 0 6px}
+.principle p{margin:0;font-size:14px;color:#697b74;line-height:1.7}
+
+/* ---------- Team ---------- */
+.member{min-height:0;padding:24px}
+.member-head{display:flex;align-items:center;gap:14px}
+.mavatar{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,#2b7d64,#1a5847);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:800;flex:none;box-shadow:0 8px 18px rgba(33,107,85,.22)}
+.card:nth-child(2) .mavatar{background:linear-gradient(135deg,#5f8a4a,#3f6e33);box-shadow:0 8px 18px rgba(63,110,51,.2)}
+.card:nth-child(3) .mavatar{background:linear-gradient(135deg,#d98d55,#b96a39);box-shadow:0 8px 18px rgba(185,106,57,.2)}
+.member .role{font-size:11.5px;font-weight:800;color:var(--green);letter-spacing:.4px;margin-bottom:2px}
+.member h3{margin:0;font-size:19px}
+.member p{margin-top:16px}
+.how.split{width:100%;max-width:none;margin:34px 0 0;padding:34px 38px;grid-template-columns:1fr 1fr;gap:34px;border-radius:28px;align-items:start}
+.how.split .panel-title{font-size:28px;letter-spacing:-.5px;margin:10px 0 12px}
+.how.split p{font-size:14px;line-height:1.75;margin:0 0 12px}
+.how.split .kicker{margin-bottom:2px}
+.panel-cta-row{margin-top:20px}
+
+/* ---------- Closing / footer ---------- */
+.closing{position:relative;overflow:hidden;text-align:center;padding:92px 20px 100px}
+.closing::before{content:"";position:absolute;left:50%;top:20px;width:620px;height:360px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(217,243,107,.28),rgba(217,243,107,0) 72%);pointer-events:none}
+.closing>*{position:relative;z-index:1}
+.closing h2{font-size:clamp(34px,4.4vw,46px);letter-spacing:-1.4px;margin:12px 0 8px;font-weight:900;text-wrap:balance}
+.closing p{color:#6d7f78;margin:0 auto 26px;font-size:16px}
+.footer{padding:26px 28px;border-top:1px solid #e9e7dc;display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1200px;margin:auto;color:#6d7f78;font-size:12px}
+.footer-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#45635a}
+.logo.small{width:26px;height:26px;border-radius:9px;box-shadow:none}
+.logo.small svg{width:14px;height:14px}
+.top-btn{position:fixed;right:22px;bottom:22px;z-index:55;width:46px;height:46px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 12px 28px rgba(24,59,53,.25);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s,background .2s}
+.top-btn.show{opacity:1;visibility:visible;transform:none}
+.top-btn:hover{background:var(--green-deep);transform:translateY(-3px)}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(19,45,40,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
+.modal.open{opacity:1;visibility:visible;pointer-events:auto}
+.dialog{max-width:470px;width:100%;max-height:min(88vh,660px);overflow:auto;background:var(--cream);border-radius:26px;padding:30px;position:relative;box-shadow:0 30px 80px rgba(9,28,23,.35);transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.modal.open .dialog{transform:none}
+.close{position:absolute;right:16px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(24,59,53,.06);font-size:22px;line-height:1;cursor:pointer;color:var(--ink);transition:background .2s,transform .2s}
+.close:hover{background:rgba(24,59,53,.12);transform:rotate(90deg)}
+.dialog h3{font-size:25px;margin:0 0 8px;font-weight:900;letter-spacing:-.4px;padding-right:34px}
+.dialog>p{color:#5f7169;margin:0;font-size:15px;line-height:1.7}
+.demo{background:#fff;border:1px solid #eceae0;padding:16px;border-radius:16px;margin:18px 0;display:grid;gap:5px}
+.demo span{color:#7c8b83;font-size:12px}
+.demo strong{display:block;font-size:14.5px;line-height:1.5}
+.demo-dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.demo-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(24,59,53,.18);cursor:pointer;transition:width .25s,background .25s}
+.demo-dot.active{width:24px;background:var(--green)}
+.dialog .button{width:100%}
+
+/* ---------- Scroll reveal ---------- */
+.js [data-reveal]{opacity:0}
+.js [data-reveal].in{opacity:1;animation:rise .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1000px){
+  .how{padding:52px 46px;gap:32px}
+  .trustin{flex-wrap:wrap;justify-content:center;text-align:center}
+  .trustin strong{width:100%}
+}
+@media(max-width:800px){
+  .menu-btn{display:flex}
+  .navlinks{position:absolute;top:calc(100% + 8px);left:20px;right:20px;display:flex;flex-direction:column;align-items:stretch;gap:2px;background:var(--white);border:1px solid #eae7db;border-radius:20px;padding:12px;box-shadow:0 24px 50px rgba(24,59,53,.16);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s}
+  .navlinks.open{opacity:1;visibility:visible;transform:none}
+  .navlinks>a:not(.panel-cta){padding:12px 14px;border-radius:12px;font-size:15px}
+  .navlinks>a:not(.panel-cta)::after{display:none}
+  .navlinks>a:not(.panel-cta):hover,.navlinks>a[aria-current="true"]{background:var(--mint)}
+  .panel-cta{display:flex;justify-content:center;margin-top:8px;background:linear-gradient(135deg,#25765d,#1a5847);color:#fff;border-radius:999px;padding:13px 18px;font-weight:700}
+  .hero{grid-template-columns:1fr;padding-top:38px;gap:8px}
+  .hero h1{font-size:54px}
+  .heroart{height:440px;transform:scale(.9);margin-top:-10px}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .principles{grid-template-columns:1fr}
+  .how{width:calc(100% - 32px);padding:38px 25px;grid-template-columns:1fr;gap:26px}
+  .how h2{font-size:36px}
+  .how.split{width:100%;padding:28px;grid-template-columns:1fr;gap:24px}
+  .how.split .panel-title{font-size:26px}
+  .section{padding:70px 22px}
+  .closing h2{font-size:35px}
+  .footer{flex-direction:column;gap:8px;text-align:center}
+}
+@media(max-width:560px){
+  .navcta{display:none}
+}
+@media(max-width:430px){
+  .nav{height:68px;padding:0 18px}
+  .brand{font-size:19px}
+  .logo{width:34px;height:34px;border-radius:12px}
+  .hero{padding-left:20px;padding-right:20px}
+  .hero h1{font-size:46px;letter-spacing:-1.8px}
+  .hero p{font-size:16px}
+  .actions{align-items:flex-start;flex-direction:column;gap:13px}
+  .heroart{transform:scale(.78);margin:-34px -35px -24px}
+  .how h2{font-size:32px}
+  .how.split .panel-title{font-size:24px}
+  .footer{flex-direction:column;gap:8px}
+  .closing h2{font-size:28px}
+  .section{padding:60px 18px}
+  .float{padding:12px 14px;font-size:11px}
+  .float b{font-size:13px}
+  .float.one{left:-6px}
+  .float.two{right:-10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .js [data-reveal]{opacity:1!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header" id="siteHeader">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="Lumin Care 返回顶部">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c.62 5.1 4.5 8.98 9.6 9.6-5.1.62-8.98 4.5-9.6 9.6-.62-5.1-4.5-8.98-9.6-9.6 5.1-.62 8.98-4.5 9.6-9.6Z"/></svg></span>
+      Lumin Care
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-controls="navLinks" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="navlinks" id="navLinks">
+      <a href="#care">贴心功能</a>
+      <a href="#how">AI如何帮忙</a>
+      <a href="#story">为什么做它</a>
+      <a href="#team">小组团队</a>
+      <a class="panel-cta" href="https://lumin-care-web-fine-bobolink-d8gj3i04e0b43ce4c.webapps.tcloudbase.com/">进入小组作品 ↗</a>
+    </div>
+    <a class="navcta" href="https://lumin-care-web-fine-bobolink-d8gj3i04e0b43ce4c.webapps.tcloudbase.com/">进入小组作品 ↗</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-copy">
+      <div class="eyebrow" data-reveal><i class="dot" aria-hidden="true"></i> 更主动的银龄生活伙伴</div>
+      <h1 data-reveal style="--d:60ms">让关心，<br><em>先一步。<svg class="scribble" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9.5C40 3.5 96 2.5 196 8" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></em></h1>
+      <p data-reveal style="--d:120ms">记得每天的药，也看见生活里的小变化。Lumin Care 用温柔易懂的 AI 陪伴长辈，让家人的牵挂有回应。</p>
+      <div class="actions" data-reveal style="--d:180ms">
+        <a class="button" href="https://lumin-care-web-fine-bobolink-d8gj3i04e0b43ce4c.webapps.tcloudbase.com/">立即体验小组作品 <span class="arw" aria-hidden="true">↗</span></a>
+        <a class="quiet" href="#care">探索贴心功能 <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="proof" data-reveal style="--d:240ms">
+        <div class="avatars" aria-hidden="true"><span>👵</span><span>👨‍👩‍👧</span><span>🌿</span></div>
+        <span>给长辈简单体验，让家人少一分惦记</span>
+      </div>
+    </div>
+
+    <div class="heroart" role="group" aria-label="手机界面示意：Lumin Care 的日常健康计划">
+      <div class="blob" aria-hidden="true"></div>
+      <div class="sun" aria-hidden="true"></div>
+      <div class="grid-dots" aria-hidden="true"></div>
+      <div class="float one" aria-hidden="true">🌤️ <b>早上好，王阿姨</b><span>今天空气不错，记得带上外套</span></div>
+      <div class="phone">
+        <div class="notch" aria-hidden="true"></div>
+        <div class="screen-top"><span>9:41</span><span aria-hidden="true">●●● ◉</span></div>
+        <div class="hello">星期三 · 4月17日</div>
+        <div class="screen-title">早上好，王阿姨 🌼</div>
+        <div class="today">
+          <small>今天的健康小计划</small>
+          <strong>一步一步，慢慢来</strong>
+          <div class="med">💊 降压药 <b>待确认</b></div>
+          <div class="med">🩺 早餐后测血压 <b>建议</b></div>
+        </div>
+        <button class="ai" type="button" data-demo="0" aria-haspopup="dialog">
+          <span class="aihead"><span>✦ Lumin 小提醒</span><span class="ai-cta">点开看看 →</span></span>
+          您昨天的血压记录还没补上。方便的话，测量后告诉我；我可以帮您整理。
+        </button>
+        <div class="chart">本周散步记录
+          <div class="bars" aria-hidden="true"><i style="height:50%"></i><i style="height:78%"></i><i style="height:43%"></i><i style="height:90%"></i><i style="height:64%"></i><i style="height:73%"></i><i style="height:38%"></i></div>
+        </div>
+      </div>
+      <div class="float two" aria-hidden="true">✨ <b>发现一周小进步</b><span>散步比上周多了 2 天</span></div>
+    </div>
+  </section>
+
+  <div class="trust">
+    <div class="trustin">
+      <strong data-reveal>为真实生活里的小事，设计得更简单</strong>
+      <span class="trustitem" data-reveal style="--d:80ms"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></span>大字清晰 · 操作直观</span>
+      <span class="trustitem" data-reveal style="--d:140ms"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.2 8.2 0 0 1-11.9 7.3L4 21l1.3-5A8.2 8.2 0 1 1 21 12Z"/></svg></span>温柔提醒 · 随时可调整</span>
+      <span class="trustitem" data-reveal style="--d:200ms"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.2A3.8 3.8 0 0 1 7.3 14h3.4a3.8 3.8 0 0 1 3.8 3.8V19"/><path d="M16 5.6a3 3 0 0 1 0 5.8"/><path d="M17.5 14.3a3.4 3.4 0 0 1 3 3.4V19"/></svg></span>家人协同 · 关怀有回应</span>
+    </div>
+  </div>
+
+  <section class="section center" id="care">
+    <div class="kicker" data-reveal>CARE THAT FEELS HUMAN</div>
+    <h2 data-reveal style="--d:60ms">少一点操心，多一点安心</h2>
+    <p class="sub" data-reveal style="--d:120ms">从日常提醒到健康记录，让 AI 主动发现“下一步可以帮什么”，每一步都由长辈和家人掌握。</p>
+    <div class="cards">
+      <article class="card" data-reveal>
+        <span class="card-no" aria-hidden="true">01</span>
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 20.4a5 5 0 0 1-7-7l9.8-9.8a5 5 0 0 1 7 7l-9.8 9.8Z"/><path d="m7.2 10.8 5.9 5.9"/></svg></div>
+        <h3>用药提醒，更贴心</h3>
+        <p>按设定时间温和提醒；拍下药盒可识别包装文字，药名与规格由您核对，剂量遵循医嘱。</p>
+      </article>
+      <article class="card" data-reveal style="--d:90ms">
+        <span class="card-no" aria-hidden="true">02</span>
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7.5 15 3.4-3.6 3 2.2 4.4-5.2"/></svg></div>
+        <h3>记录变化，看见日常</h3>
+        <p>血压、血糖等记录集中整理，AI 帮忙发现趋势与漏记，让每次复诊沟通更有依据。</p>
+      </article>
+      <article class="card" data-reveal style="--d:180ms">
+        <span class="card-no" aria-hidden="true">03</span>
+        <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S4.8 15.9 4.8 10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.2 3.2c0 5.5-7.2 9.8-7.2 9.8Z"/></svg></div>
+        <h3>家人协同，不打扰</h3>
+        <p>长辈可自主决定分享内容；出现需要关注的情况，再把清晰摘要交给家人一起看看。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="how-copy">
+      <div class="kicker" data-reveal>A LITTLE HELP, RIGHT ON TIME</div>
+      <h2 data-reveal style="--d:60ms">不用先开口，<br>关怀也能发生。</h2>
+      <p data-reveal style="--d:120ms">AI 不替代医生，也不替长辈做决定。它把琐碎记下来，在合适的时候轻轻提醒，把重要信息整理好。</p>
+      <div class="quote" data-reveal style="--d:180ms">每一次提醒都可关闭、调整或交给家人协助。</div>
+      <button class="demo-btn" type="button" data-demo="0" aria-haspopup="dialog" data-reveal style="--d:220ms">看看主动关怀示例 <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="steps">
+      <div class="step" data-reveal style="--d:100ms"><span class="num">1</span><div><b>AI 留意日常节奏</b><small>发现漏记、临近提醒或连续变化</small></div></div>
+      <div class="step" data-reveal style="--d:170ms"><span class="num">2</span><div><b>主动给出下一步</b><small>用简单的话说明情况，提供可选操作</small></div></div>
+      <div class="step" data-reveal style="--d:240ms"><span class="num">3</span><div><b>一起确认，再记录</b><small>长辈保有决定权；重要内容可分享给家人</small></div></div>
+    </div>
+  </section>
+
+  <section class="section center" id="story">
+    <div class="kicker" data-reveal>BUILT AROUND PEOPLE</div>
+    <h2 data-reveal style="--d:60ms">科技有温度，关怀有分寸</h2>
+    <p class="sub" data-reveal style="--d:120ms">大字、清晰层级和熟悉的表达，让长辈更容易上手；主动建议与可控分享，让 AI 成为可靠的日常帮手。</p>
+    <div class="principles">
+      <div class="principle" data-reveal>
+        <span class="pletter">01 · 看得清</span>
+        <b>更容易上手的界面</b>
+        <p>大字号、清晰层级和熟悉的表达，把复杂的事情说得简单，让长辈愿意用、用得好。</p>
+      </div>
+      <div class="principle" data-reveal style="--d:90ms">
+        <span class="pletter">02 · 帮得上</span>
+        <b>主动发现下一步</b>
+        <p>从漏记提醒到趋势变化，AI 在合适的时候给出可选建议，不催促、不替长辈做决定。</p>
+      </div>
+      <div class="principle" data-reveal style="--d:180ms">
+        <span class="pletter">03 · 放得心</span>
+        <b>分享范围由长辈决定</b>
+        <p>需要关注时，再把清晰摘要交给家人一起看看，让关怀有回应、也有分寸。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section center" id="team">
+    <div class="kicker" data-reveal>OUR PROJECT · 课程作品展示</div>
+    <h2 data-reveal style="--d:60ms">为长辈与家人，设计日常健康助手</h2>
+    <p class="sub" data-reveal style="--d:120ms">Lumin Care 面向希望更轻松管理日常健康的长辈，以及希望参与关怀的家人。适用于居家用药提醒、健康数据记录和家庭日常沟通。作品围绕这些场景设计，并以可访问的网站提供体验入口。</p>
+    <div class="cards team-cards">
+      <article class="card member" data-reveal>
+        <div class="member-head">
+          <span class="mavatar" aria-hidden="true">苏</span>
+          <div><div class="role">全栈开发与 UI</div><h3>苏可馨</h3></div>
+        </div>
+        <p>负责前端搭建、UI 设计优化、后端服务器与 API、部署环境、前后端对接及功能测试。</p>
+      </article>
+      <article class="card member" data-reveal style="--d:90ms">
+        <div class="member-head">
+          <span class="mavatar" aria-hidden="true">郭</span>
+          <div><div class="role">交互与宣传</div><h3>郭致链</h3></div>
+        </div>
+        <p>负责界面交互搭建、网页调试完善、UI 优化、宣传视频制作及功能测试。</p>
+      </article>
+      <article class="card member" data-reveal style="--d:180ms">
+        <div class="member-head">
+          <span class="mavatar" aria-hidden="true">陈</span>
+          <div><div class="role">需求与产品</div><h3>陈欣瑶</h3></div>
+        </div>
+        <p>负责用户需求分析、产品设计优化、UI 优化、PPT 制作、课堂汇报及功能测试。</p>
+      </article>
+    </div>
+    <div class="how split" data-reveal>
+      <div>
+        <div class="kicker">制作与改进</div>
+        <h2 class="panel-title">从需求到可体验作品</h2>
+        <p>小组按需求分析、界面与交互设计、AI 辅助开发、部署和功能测试推进；根据实际操作发现的问题继续调整。汇报时可现场打开作品演示核心流程，并结合测试记录说明已完成内容与待改进项。</p>
+      </div>
+      <div>
+        <div class="kicker">AI 工具使用</div>
+        <p>使用 AI 工具辅助需求整理、页面构思、代码开发与问题排查；团队成员负责判断建议是否适用、完成前后端对接并进行实际测试。药品图片识别仅提取包装文字，需由使用者核对，不替代医生或药师意见。</p>
+        <p class="panel-cta-row"><a class="button" href="https://lumin-care-web-fine-bobolink-d8gj3i04e0b43ce4c.webapps.tcloudbase.com/">打开 Lumin Care 体验 <span class="arw" aria-hidden="true">↗</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="kicker" data-reveal>LUMIN CARE · 一起把关心变简单</div>
+    <h2 data-reveal style="--d:60ms">今天，就从一句问候开始。</h2>
+    <p data-reveal style="--d:120ms">让长辈轻松使用，让家人安心陪伴。</p>
+    <a class="button" data-reveal style="--d:180ms" href="https://lumin-care-web-fine-bobolink-d8gj3i04e0b43ce4c.webapps.tcloudbase.com/">进入小组作品，开始体验 <span class="arw" aria-hidden="true">↗</span></a>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="footer-brand"><span class="logo small" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c.62 5.1 4.5 8.98 9.6 9.6-5.1.62-8.98 4.5-9.6 9.6-.62-5.1-4.5-8.98-9.6-9.6 5.1-.62 8.98-4.5 9.6-9.6Z"/></svg></span> Lumin Care · AI 课程小组作品</span>
+  <span>课程作品展示 · AI 提供辅助信息，不构成医疗诊断或用药建议</span>
+</footer>
+
+<button class="top-btn" id="topBtn" type="button" aria-label="回到顶部">↑</button>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="demoTitle" aria-describedby="demoText">
+    <button class="close" id="demoClose" type="button" aria-label="关闭示例">×</button>
+    <div class="kicker">LUMIN AI · 主动关怀示例</div>
+    <h3 id="demoTitle">早上好，王阿姨 🌼</h3>
+    <p id="demoText">我发现您昨天还没有记录血压。今天测量后，我可以帮您把数字记下来，也可以提醒家人一起关注。</p>
+    <div class="demo">
+      <span>建议下一步</span>
+      <strong id="demoAction">🩺 早餐后测量，坐着休息 5 分钟再开始</strong>
+      <span>记录仅供日常参考，如有不适请联系专业医护人员。</span>
+    </div>
+    <div class="demo-dots" id="demoDots" role="group" aria-label="切换关怀示例"></div>
+    <button class="button" id="demoNext" type="button">看看另一种关怀 <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var doc = document;
+  var header = doc.getElementById('siteHeader');
+  var menuBtn = doc.getElementById('menuBtn');
+  var navLinks = doc.getElementById('navLinks');
+  var topBtn = doc.getElementById('topBtn');
+
+  /* ---------- 滚动状态：导航阴影 + 回到顶部 ---------- */
+  function onScroll() {
+    var y = window.scrollY || doc.documentElement.scrollTop;
+    header.classList.toggle('scrolled', y > 10);
+    topBtn.classList.toggle('show', y > 520);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  topBtn.addEventListener('click', function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- 移动端菜单 ---------- */
+  function closeMenu() {
+    navLinks.classList.remove('open');
+    menuBtn.classList.remove('active');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', '打开菜单');
+  }
+  menuBtn.addEventListener('click', function () {
+    var open = navLinks.classList.toggle('open');
+    menuBtn.classList.toggle('active', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+  });
+  navLinks.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', closeMenu);
+  });
+  doc.addEventListener('click', function (e) {
+    if (navLinks.classList.contains('open') && !header.contains(e.target)) closeMenu();
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 800) closeMenu();
+  }, { passive: true });
+
+  /* ---------- 导航高亮当前区块 ---------- */
+  var navMap = new Map();
+  navLinks.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    var sec = doc.querySelector(a.getAttribute('href'));
+    if (sec) navMap.set(sec, a);
+    a.addEventListener('click', function () {
+      navLinks.querySelectorAll('a').forEach(function (x) { x.removeAttribute('aria-current'); });
+      a.setAttribute('aria-current', 'true');
+    });
+  });
+  if ('IntersectionObserver' in window && navMap.size) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        navLinks.querySelectorAll('a').forEach(function (a) { a.removeAttribute('aria-current'); });
+        var active = navMap.get(en.target);
+        if (active) active.setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    navMap.forEach(function (a, sec) { spy.observe(sec); });
+  }
+
+  /* ---------- 滚动渐显 ---------- */
+  var revealEls = doc.querySelectorAll('[data-reveal]');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          revealIO.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(function (el) { revealIO.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ---------- 主动关怀示例弹窗 ---------- */
+  var DEMOS = [
+    {
+      title: '早上好，王阿姨 🌼',
+      text: '我发现您昨天还没有记录血压。今天测量后，我可以帮您把数字记下来，也可以提醒家人一起关注。',
+      action: '🩺 早餐后测量，坐着休息 5 分钟再开始'
+    },
+    {
+      title: '药盒文字已整理好 💊',
+      text: '我读到了包装上的药品名称和规格，请您对照实物核对。剂量和服用时间请按医生或药师的医嘱填写。',
+      action: '📷 对照药盒，逐项核对药名与规格'
+    },
+    {
+      title: '发现一周小进步 ✨',
+      text: '这周您有 4 天记录了散步，比上周多 2 天。要不要把这份小进步分享给家人？',
+      action: '🌿 把这份小进步分享给家人'
+    }
+  ];
+  var modal = doc.getElementById('modal');
+  var dialog = modal.querySelector('.dialog');
+  var demoTitle = doc.getElementById('demoTitle');
+  var demoText = doc.getElementById('demoText');
+  var demoAction = doc.getElementById('demoAction');
+  var demoDots = doc.getElementById('demoDots');
+  var demoClose = doc.getElementById('demoClose');
+  var demoNext = doc.getElementById('demoNext');
+  var current = 0;
+  var lastFocus = null;
+
+  DEMOS.forEach(function (item, i) {
+    var b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'demo-dot';
+    b.dataset.slide = String(i);
+    b.setAttribute('aria-label', '查看示例 ' + (i + 1));
+    demoDots.appendChild(b);
+  });
+
+  function renderDemo(i) {
+    current = (i + DEMOS.length) % DEMOS.length;
+    var item = DEMOS[current];
+    demoTitle.textContent = item.title;
+    demoText.textContent = item.text;
+    demoAction.textContent = item.action;
+    demoDots.querySelectorAll('.demo-dot').forEach(function (d, k) {
+      var on = k === current;
+      d.classList.toggle('active', on);
+      if (on) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+
+  function openDemo(i, trigger) {
+    lastFocus = trigger || doc.activeElement;
+    renderDemo(typeof i === 'number' ? i : 0);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    doc.body.classList.add('no-scroll');
+    closeMenu();
+    window.setTimeout(function () { demoClose.focus(); }, 60);
+  }
+  function closeDemo() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    doc.body.classList.remove('no-scroll');
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+  function nextDemo() {
+    renderDemo(current + 1);
+  }
+
+  window.openDemo = openDemo;
+  window.closeDemo = closeDemo;
+  window.nextDemo = nextDemo;
+
+  doc.querySelectorAll('[data-demo]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openDemo(Number(btn.dataset.demo) || 0, btn);
+    });
+  });
+  demoClose.addEventListener('click', closeDemo);
+  demoNext.addEventListener('click', nextDemo);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeDemo();
+  });
+  demoDots.addEventListener('click', function (e) {
+    var b = e.target.closest('.demo-dot');
+    if (b) renderDemo(Number(b.dataset.slide));
+  });
+
+  doc.addEventListener('keydown', function (e) {
+    if (modal.classList.contains('open')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDemo();
+        return;
+      }
+      if (e.key === 'Tab') {
+        var focusables = Array.prototype.filter.call(
+          dialog.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'),
+          function (el) { return !el.disabled && el.offsetParent !== null; }
+        );
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && doc.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && doc.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+    if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+      closeMenu();
+      menuBtn.focus();
+    }
+  });
+
+  renderDemo(0);
+})();
+</script>
+</body>
+</html>
