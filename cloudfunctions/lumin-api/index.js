@@ -124,6 +124,37 @@ async function homeCheckOcr(images, key) {
   return { records: Array.isArray(parsed.records) ? parsed.records.slice(0, 50) : [], rawText: rawText.slice(0, 30000) };
 }
 
+async function medicineOcr(image, key) {
+  if (!image || !ALLOWED_IMAGE_TYPES.has(image.mimeType) || typeof image.data !== 'string' || !image.data) {
+    throw new HttpError(400, '请选择清晰的药盒或处方照片');
+  }
+  const bytes = Buffer.from(image.data, 'base64');
+  if (bytes.length > 3 * 1024 * 1024) throw new HttpError(413, '照片过大，请压缩后重试（不超过 3 MB）');
+  const form = new FormData();
+  form.append('purpose', 'text_recognition');
+  const safeName = String(image.name || 'medicine.jpg').replace(/[\\/\r\n]/g, '_');
+  form.append('file', new Blob([bytes], { type: image.mimeType }), safeName);
+  const upstream = await fetch('https://api.deepseek.com/v1/tools/ocr', {
+    method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form,
+  });
+  const payload = await upstream.json();
+  if (!upstream.ok || payload.error) throw new HttpError(502, payload.error?.message || '药品照片识别失败');
+  const rawText = (payload.pages || []).map(page => page.text || '').join('\n').trim();
+  if (!rawText) throw new HttpError(400, '没有读到文字，请换一张清晰、正对药盒的照片');
+  const parsed = await deepSeekJson(key, [
+    { role: 'system', content: '你是药品包装文字提取助手。只从 OCR 原文逐字提取明确出现的药品通用名或商品名、规格，以及包装上明确印出的文字。不得推断药品身份、适应症、处方、剂量、每次用量、服用时间、频率或疗程；无法确认的字段留空。包装上的通用用法说明不能当成患者个人医嘱。输出 JSON：{"name":"明确识别到的药名或空字符串","strength":"明确规格或空字符串","labelText":"明确的用法文字或空字符串"}。' },
+    { role: 'user', content: `请从以下药盒或处方 OCR 文字中提取字段，不要补充推测：\n${rawText.slice(0, 12000)}` },
+  ], { maxTokens: 500, temperature: 0 });
+  return {
+    medicine: {
+      name: typeof parsed.name === 'string' ? parsed.name.slice(0, 100) : '',
+      strength: typeof parsed.strength === 'string' ? parsed.strength.slice(0, 100) : '',
+      labelText: typeof parsed.labelText === 'string' ? parsed.labelText.slice(0, 500) : '',
+    },
+    rawText: rawText.slice(0, 12000),
+  };
+}
+
 async function healthAnalysis(records, key) {
   const encoded = JSON.stringify(records);
   if (encoded.length > 28000) throw new HttpError(413, '档案内容过长');
@@ -151,6 +182,7 @@ async function handleApi(event = {}) {
       case '/api/plan': result = await plan(body.text, key); break;
       case '/api/asr': result = await transcribe(body.audio, key); break;
       case '/api/home-check-ocr': result = await homeCheckOcr(body.images, key); break;
+      case '/api/medicine-ocr': result = await medicineOcr(body.image, key); break;
       case '/api/health-analysis': result = await healthAnalysis(body, key); break;
       default: throw new HttpError(404, '找不到这个接口');
     }

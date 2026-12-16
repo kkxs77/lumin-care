@@ -857,52 +857,71 @@ const cloudAuth = authApp?.auth;
     }
   }
 
-  /* 拍照识别添加药品（模拟 OCR） */
+  /* 拍照识别药品：OCR 只提取包装文字，实际服用方式必须照医嘱填写并由用户确认。 */
   function addMedicineByPhoto(input) {
     const file = input.files && input.files[0];
     if (!file) return;
     input.value = '';
-    toast('照片已选择，正在识别药名与剂量…', 'info');
-    openModal(`
-      <h3>🔍 正在识别药品</h3>
-      <p>系统正在读取药盒 / 处方上的信息，请稍候…</p>
-      <div style="text-align:center;font-size:2.4rem;padding:10px">⏳</div>`, null);
-    setTimeout(() => {
-      openModal(`
-        <h3>✅ 识别完成，请确认</h3>
-        <p>请核对信息，可直接修改，确认后加入今日待办。</p>
-        <p class="form-hint">带「必填」的项目请核对清楚；剂量和备注可以不填。</p>
-        <div class="form-grid">
-          <div class="field"><label>药名 <span class="req">必填</span></label><input type="text" id="oName" value="阿莫西林胶囊"></div>
-          <div class="field"><label>服用时间 <span class="req">必填</span></label><input type="time" id="oTime" value="09:00"></div>
-          <div class="field"><label>剂量 <span class="optional">选填</span></label><input type="text" id="oDose" value="1 粒"></div>
-          <div class="field"><label>备注 <span class="optional">选填</span></label><input type="text" id="oNote" value="饭后服用"></div>
-        </div>
-        <p class="disclaimer" style="margin-top:10px">⚠ AI 识别仅供参考，请务必核对药盒后再服用</p>
-        <div class="modal-foot">
-          <button class="btn" id="oFail">识别错了，找家属</button>
-          <button class="btn" data-close>取消</button>
-          <button class="btn primary" id="oOk">确认添加</button>
-        </div>`, (box) => {
-        $('#oOk', box).onclick = () => {
-          const name = $('#oName', box).value.trim();
-          const time = $('#oTime', box).value;
-          if (!name) { toast('请核对并填写药名', 'error'); $('#oName', box).focus(); return; }
-          if (!time) { toast('请选择服用时间', 'error'); $('#oTime', box).focus(); return; }
-          db.medicines.push({
-            id: uid('m'),
-            name,
-            time,
-            dose: $('#oDose', box).value.trim() || '1 片',
-            note: $('#oNote', box).value.trim() || '无',
-            status: 'pending'
+    const supported = new Set(['image/jpeg','image/png','image/webp','image/gif','image/bmp','image/tiff']);
+    if (!supported.has(file.type)) { toast('请选择 JPG、PNG、WebP、GIF、BMP 或 TIFF 图片', 'error'); return; }
+    if (file.size > 3 * 1024 * 1024) { toast('照片请先压缩到 3 MB 以内再上传', 'error'); return; }
+    openModal(`<h3>📷 上传药品照片进行识别</h3>
+      <p>照片会发送到 DeepSeek OCR 服务提取包装文字，并返回药名和规格供您核对。</p>
+      <p class="disclaimer">请只拍药盒或处方相关区域，避免拍入身份证等信息。识别结果可能出错；个人服用剂量和时间请按医生或药师的医嘱填写。</p>
+      <div class="modal-foot"><button class="btn" data-close>取消</button><button class="btn primary" id="medicineOcrConsent">同意并识别</button></div>`, box => {
+      $('#medicineOcrConsent', box).onclick = async () => {
+        closeModal();
+        openModal('<h3>🔍 正在识别药品包装</h3><p>请保持页面打开，正在上传并提取文字…</p><div style="text-align:center;font-size:2.4rem;padding:10px">⏳</div>', null);
+        try {
+          const imageData = await new Promise((resolve,reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('无法读取照片，请重新选择'));
+            reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+            reader.readAsDataURL(file);
           });
-          saveDB(); medTab = 'todo'; closeModal(); renderMedicine(); renderHome();
-          toast('已添加到今日待办'); speak('药品已添加');
-        };
-        $('#oFail', box).onclick = () => { closeModal(); toast('已通知家属协助核对', 'info'); speak('已通知家属协助'); };
-      });
-    }, 1400);
+          const response = await fetch(apiUrl('/api/medicine-ocr'), {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({image:{name:file.name,mimeType:file.type,data:imageData}})
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || '药品照片识别失败');
+          showMedicineOcrReview(payload.medicine || {}, payload.rawText || '');
+        } catch (error) {
+          closeModal();
+          openModal(`<h3>照片识别没有完成</h3><p>${esc(error.message || '请检查网络和 DeepSeek 配置后重试。')}</p><p class="form-hint">也可以手动填写药品信息。</p><div class="modal-foot"><button class="btn" data-close>取消</button><button class="btn primary" id="medicineManualFallback">手动添加</button></div>`, box => {
+            $('#medicineManualFallback', box).onclick = () => { closeModal(); addMedicineManual(); };
+          });
+        }
+      };
+    });
+  }
+  function showMedicineOcrReview(medicine, rawText) {
+    openModal(`<h3>✅ 包装文字已识别，请核对</h3>
+      <p>系统只提取药名和规格。请对照药盒/处方填写个人每次用量和服用时间，再确认加入清单。</p>
+      <div class="form-grid">
+        <div class="field"><label>药名 <span class="req">必填，需核对</span></label><input type="text" id="oName" value="${esc(medicine.name || '')}" placeholder="对照药盒确认"></div>
+        <div class="field"><label>规格（包装标注）</label><input type="text" id="oStrength" value="${esc(medicine.strength || '')}" placeholder="如 0.25 g"></div>
+        <div class="field"><label>服用时间 <span class="req">按医嘱填写</span></label><input type="time" id="oTime"></div>
+        <div class="field"><label>每次用量 <span class="req">按医嘱填写</span></label><input type="text" id="oDose" placeholder="如 1 片；不确定时先问医生或药师"></div>
+      </div>
+      <details style="margin-top:12px"><summary>查看照片识别原文</summary><pre style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(rawText || '未读到文字')}</pre></details>
+      <p class="disclaimer" style="margin-top:10px">⚠ OCR 可能认错药名或规格，包装通用说明不等于个人医嘱。请核对后再保存。</p>
+      <div class="modal-foot"><button class="btn" data-close>取消</button><button class="btn primary" id="oOk">核对后添加</button></div>`, box => {
+      $('#oOk', box).onclick = () => {
+        const name = $('#oName', box).value.trim();
+        const time = $('#oTime', box).value;
+        const dose = $('#oDose', box).value.trim();
+        if (!name) { toast('请核对并填写药名', 'error'); $('#oName', box).focus(); return; }
+        if (!time || !dose) { toast('请按处方或医生/药师交代填写服用时间和每次用量', 'error'); (!time ? $('#oTime', box) : $('#oDose', box)).focus(); return; }
+        db.medicines.push({
+          id: uid('m'), name, time, dose,
+          note: $('#oStrength', box).value.trim() ? '包装规格：' + $('#oStrength', box).value.trim() : '已由用户核对包装与医嘱',
+          status: 'pending'
+        });
+        saveDB(); medTab = 'todo'; closeModal(); renderMedicine(); renderHome();
+        toast('已添加到今日待办'); speak('药品已添加');
+      };
+    });
   }
 
   /* 手动添加药品（拍照识别失败时的兜底，字段留空让老人自己填） */

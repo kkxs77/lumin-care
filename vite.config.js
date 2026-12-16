@@ -96,6 +96,33 @@ export default defineConfig(({ mode }) => {
           res.end(JSON.stringify({records:Array.isArray(parsed.records)?parsed.records.slice(0,50):[],rawText:rawText.slice(0,30000)}));
         }catch(error){res.statusCode=400;res.end(JSON.stringify({error:error.message||'居家检查照片识别失败'}));}
       });
+      server.middlewares.use('/api/medicine-ocr', async (req,res)=>{
+        res.setHeader('Content-Type','application/json; charset=utf-8');
+        if(req.method!=='POST'){res.statusCode=405;res.end(JSON.stringify({error:'只支持 POST 请求'}));return;}
+        const key=process.env.DEEPSEEK_API_KEY;
+        if(!key){res.statusCode=503;res.end(JSON.stringify({error:'尚未配置 DeepSeek API Key'}));return;}
+        try{
+          let body='';for await(const chunk of req){body+=chunk;if(body.length>5*1024*1024)throw new Error('照片数据过大，请压缩后重试');}
+          const {image}=JSON.parse(body||'{}');
+          const allowed=new Set(['image/jpeg','image/png','image/webp','image/gif','image/bmp','image/tiff']);
+          if(!image||!allowed.has(image.mimeType)||typeof image.data!=='string'||!image.data)throw new Error('请选择清晰的药盒或处方照片');
+          const bytes=Buffer.from(image.data,'base64');if(bytes.length>3*1024*1024)throw new Error('照片过大，请压缩后重试（不超过 3 MB）');
+          const form=new FormData();form.append('purpose','text_recognition');
+          form.append('file',new Blob([bytes],{type:image.mimeType}),String(image.name||'medicine.jpg').replace(/[\\/\r\n]/g,'_'));
+          const upstream=await fetch('https://api.deepseek.com/v1/tools/ocr',{method:'POST',headers:{Authorization:`Bearer ${key}`},body:form});
+          const payload=await upstream.json();if(!upstream.ok||payload.error)throw new Error(payload.error?.message||'药品照片识别失败');
+          const rawText=(payload.pages||[]).map(page=>page.text||'').join('\n').trim();if(!rawText)throw new Error('没有读到文字，请换一张清晰、正对药盒的照片');
+          const structured=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({
+            model:'deepseek-flash',temperature:0,max_tokens:500,response_format:{type:'json_object'},messages:[
+              {role:'system',content:'你是药品包装文字提取助手。只从 OCR 原文逐字提取明确出现的药品通用名或商品名、规格，以及包装上明确印出的文字。不得推断药品身份、适应症、处方、剂量、每次用量、服用时间、频率或疗程；无法确认的字段留空。包装上的通用用法说明不能当成患者个人医嘱。输出 JSON：{"name":"明确识别到的药名或空字符串","strength":"明确规格或空字符串","labelText":"明确的用法文字或空字符串"}。'},
+              {role:'user',content:`请从以下药盒或处方 OCR 文字中提取字段，不要补充推测：\n${rawText.slice(0,12000)}`}
+            ]
+          })});
+          const data=await structured.json();if(!structured.ok)throw new Error(data.error?.message||'无法整理识别出的药品文字');
+          const parsed=JSON.parse(data.choices?.[0]?.message?.content||'{}');
+          res.end(JSON.stringify({medicine:{name:typeof parsed.name==='string'?parsed.name.slice(0,100):'',strength:typeof parsed.strength==='string'?parsed.strength.slice(0,100):'',labelText:typeof parsed.labelText==='string'?parsed.labelText.slice(0,500):''},rawText:rawText.slice(0,12000)}));
+        }catch(error){res.statusCode=400;res.end(JSON.stringify({error:error.message||'药品照片识别失败'}));}
+      });
       server.middlewares.use('/api/health-analysis', async (req,res)=>{
         res.setHeader('Content-Type','application/json; charset=utf-8');
         if(req.method!=='POST'){res.statusCode=405;res.end(JSON.stringify({error:'只支持 POST 请求'}));return;}
